@@ -1,0 +1,7 @@
+name: inv-missing
+on: push
+jobs:
+  a:
+    steps:
+      - run: echo
+      - name: neither

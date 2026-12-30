@@ -1,0 +1,4 @@
+name: inv-yaml
+on: push
+jobs:
+	a: 1
