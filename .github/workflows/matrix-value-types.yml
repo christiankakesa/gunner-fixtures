@@ -1,0 +1,23 @@
+name: Values of a matrix that have other types
+on: push
+jobs:
+  types:
+    strategy:
+      matrix:
+        value: [1.10, '1.10', true, 'true', null, {os: linux, deep: {a: 1}}, [x, y]]
+    runs-on: ubuntu-latest
+    env:
+      LEG: ${{ toJson(matrix.value) }}
+    steps:
+      - run: echo "$LEG"
+  exclude-part-of-an-object:
+    strategy:
+      matrix:
+        target: [{os: linux, arch: x64}, {os: linux, arch: arm64}, {os: other, arch: x64}]
+        mode: [debug, release]
+        exclude:
+          - target: {os: linux}
+            mode: DEBUG
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ matrix.target.os }} ${{ matrix.target.arch }} ${{ matrix.mode }}"
