@@ -1,0 +1,33 @@
+name: Services with a health check
+on: push
+jobs:
+  from-the-runner:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+        env:
+          POSTGRES_PASSWORD: not-a-secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: The port answers at once, because the service is healthy
+        run: (exec 3<> /dev/tcp/localhost/5432) && echo "connected"
+  from-a-container:
+    runs-on: ubuntu-latest
+    container: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    env:
+      PGPASSWORD: not-a-secret
+    services:
+      db:
+        image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+        env:
+          POSTGRES_PASSWORD: ${{ env.NOT_SET || 'not-a-secret' }}
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 20
+    steps:
+      - run: psql -h db -U postgres -Atc 'select 6 * 7'
