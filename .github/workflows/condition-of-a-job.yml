@@ -1,0 +1,15 @@
+on: workflow_dispatch
+jobs:
+  legs:
+    if: matrix.a == 1
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        a: [1]
+    steps:
+      - run: make
+  hash:
+    if: ${{ github.ref == '' || hashFiles('a') == '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
