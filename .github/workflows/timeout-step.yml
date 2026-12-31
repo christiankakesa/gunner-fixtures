@@ -1,0 +1,27 @@
+name: The time limit of a step
+on: push
+jobs:
+  step:
+    runs-on: ubuntu-latest
+    steps:
+      - id: slow
+        timeout-minutes: 1
+        run: |
+          echo "waiting"
+          sleep 170
+          echo "must not be reached"
+      - run: echo "must not run"
+      - if: cancelled()
+        run: echo "must not run"
+      - if: failure()
+        run: echo "outcome ${{ steps.slow.outcome }}, conclusion ${{ steps.slow.conclusion }}"
+  tolerated:
+    runs-on: ubuntu-latest
+    steps:
+      - id: slow
+        timeout-minutes: ${{ fromJson('1') }}
+        continue-on-error: true
+        run: |
+          echo "waiting"
+          sleep 170
+      - run: echo "outcome ${{ steps.slow.outcome }}, conclusion ${{ steps.slow.conclusion }}"
