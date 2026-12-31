@@ -1,0 +1,22 @@
+# Row 8: cancelled() in the if of a job. The run is cancelled when the first job says "ready".
+name: Cancelled in the condition of a job
+on: push
+jobs:
+  slow:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ready; sleep 60
+      - if: cancelled()
+        run: echo "r08a a step sees the cancelled run"
+  on-cancelled:
+    needs: slow
+    if: cancelled()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "r08b a job sees the cancelled run"
+  always:
+    needs: slow
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "r08c always runs, slow is ${{ needs.slow.result }}"
