@@ -1,0 +1,9 @@
+# Row 17: an expression without an end.
+name: Expression without an end
+on: workflow_dispatch
+jobs:
+  unclosed:
+    runs-on: ubuntu-latest
+    steps:
+      - name: r17
+        run: echo "r17 ${{ github.ref"

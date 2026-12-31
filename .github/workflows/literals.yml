@@ -1,0 +1,11 @@
+# Row 3: NaN and Infinity in another case.
+name: Literals in another case
+on: workflow_dispatch
+jobs:
+  literals:
+    runs-on: ubuntu-latest
+    steps:
+      - name: r03a
+        run: echo "r03a ${{ toJson(infinity > 1) }}"
+      - name: r03b
+        run: echo "r03b ${{ toJson(nan == 1) }}"
