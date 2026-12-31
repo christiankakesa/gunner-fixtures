@@ -1,0 +1,38 @@
+name: continue-on-error and expressions without a result
+on: push
+jobs:
+  env:
+    runs-on: ubuntu-latest
+    steps:
+      - id: bad
+        continue-on-error: true
+        env:
+          BAD: ${{ fromJson('{') }}
+        run: echo "must not run"
+      - if: always()
+        run: echo "env ${{ steps.bad.outcome }} ${{ steps.bad.conclusion }}"
+  condition:
+    runs-on: ubuntu-latest
+    steps:
+      - id: bad
+        continue-on-error: true
+        if: fromJson('{')
+        run: echo "must not run"
+      - if: always()
+        run: echo "condition ${{ steps.bad.outcome }} ${{ steps.bad.conclusion }}"
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - id: bad
+        continue-on-error: true
+        run: echo "must not run ${{ fromJson('{') }}"
+      - if: always()
+        run: echo "run ${{ steps.bad.outcome }} ${{ steps.bad.conclusion }}"
+  command-file:
+    runs-on: ubuntu-latest
+    steps:
+      - id: bad
+        continue-on-error: true
+        run: echo 'no sign' >> "$GITHUB_OUTPUT"
+      - if: always()
+        run: echo "command file ${{ steps.bad.outcome }} ${{ steps.bad.conclusion }}"
