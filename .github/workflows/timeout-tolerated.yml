@@ -1,0 +1,15 @@
+name: The time limit of a job that may fail
+on: push
+jobs:
+  slow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    continue-on-error: true
+    steps:
+      - run: sleep 170
+  after:
+    needs: slow
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "slow is ${{ needs.slow.result }}"
