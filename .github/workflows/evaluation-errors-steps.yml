@@ -1,0 +1,112 @@
+name: Expressions of a step that have no result
+on: push
+jobs:
+  env:
+    runs-on: ubuntu-latest
+    steps:
+      - id: bad
+        env:
+          BAD: ${{ fromJson('{') }}
+        run: echo "must not run"
+      - if: always()
+        run: echo "env ${{ steps.bad.outcome }}"
+  env-comes-before-if:
+    runs-on: ubuntu-latest
+    steps:
+      - id: bad
+        if: false
+        env:
+          BAD: ${{ fromJson('{') }}
+        run: echo "must not run"
+      - if: always()
+        run: echo "env before if ${{ steps.bad.outcome }}"
+  list-in-env:
+    runs-on: ubuntu-latest
+    steps:
+      - id: bad
+        env:
+          BAD: ${{ fromJson('[1]') }}
+        run: echo "must not run"
+      - if: always()
+        run: echo "list in env ${{ steps.bad.outcome }}"
+  condition:
+    runs-on: ubuntu-latest
+    steps:
+      - id: bad
+        if: fromJson('{')
+        run: echo "must not run"
+      - if: always()
+        run: echo "condition ${{ steps.bad.outcome }}"
+  condition-after-a-failure:
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
+      - id: not-evaluated
+        if: fromJson('{')
+        run: echo "must not run"
+      - id: evaluated
+        if: always() && fromJson('{')
+        run: echo "must not run"
+      - if: always()
+        run: echo "${{ steps.not-evaluated.outcome }} ${{ steps.evaluated.outcome }}"
+  others:
+    runs-on: ubuntu-latest
+    steps:
+      - id: name
+        name: Name ${{ fromJson('{') }}
+        run: echo "a bad name does not stop the step"
+      - id: run
+        continue-on-error: true
+        run: echo "must not run ${{ fromJson('{') }}"
+      - id: directory
+        continue-on-error: true
+        working-directory: ${{ fromJson('{') }}
+        run: echo "must not run"
+      - id: timeout
+        timeout-minutes: ${{ fromJson('{') }}
+        run: echo "runs without its own limit"
+      - id: timeout-text
+        timeout-minutes: ${{ format('1') }}
+        run: echo "a text is not a number, the step runs"
+      - id: too-few
+        continue-on-error: true
+        run: echo "must not run ${{ format('{0} {1}', 'a') }}"
+      - id: empty
+        continue-on-error: true
+        run: echo "must not run ${{ fromJson('') }}"
+      - id: object
+        run: echo "an object inside text is ${{ fromJson('{}') }}"
+      - id: whole-object
+        continue-on-error: true
+        run: ${{ fromJson('{}') }}
+      - name: Results
+        run: |
+          cat <<'EOF'
+          name ${{ steps.name.outcome }}
+          run ${{ steps.run.outcome }}
+          directory ${{ steps.directory.outcome }}
+          timeout ${{ steps.timeout.outcome }}
+          timeout-text ${{ steps.timeout-text.outcome }}
+          too-few ${{ steps.too-few.outcome }}
+          empty ${{ steps.empty.outcome }}
+          object ${{ steps.object.outcome }}
+          whole-object ${{ steps.whole-object.outcome }}
+          EOF
+  continue-on-error:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "not evaluated when the step succeeds"
+        continue-on-error: ${{ fromJson('{') }}
+      - id: fails
+        continue-on-error: ${{ fromJson('{') }}
+        run: exit 1
+      - if: always()
+        run: echo "outcome ${{ steps.fails.outcome }}, conclusion ${{ steps.fails.conclusion }}"
+  continue-on-error-text:
+    runs-on: ubuntu-latest
+    steps:
+      - id: fails
+        continue-on-error: ${{ format('true') }}
+        run: exit 1
+      - if: always()
+        run: echo "outcome ${{ steps.fails.outcome }}, conclusion ${{ steps.fails.conclusion }}"
