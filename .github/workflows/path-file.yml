@@ -1,0 +1,34 @@
+name: Directories in GITHUB_PATH
+on: push
+jobs:
+  path:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Three directories with the same command
+        run: |
+          for name in one two three; do
+            mkdir -p "$RUNNER_TEMP/$name"
+            printf '#!/bin/sh\necho %s\n' "$name" > "$RUNNER_TEMP/$name/which-one"
+            chmod +x "$RUNNER_TEMP/$name/which-one"
+          done
+          echo "$RUNNER_TEMP/one" >> "$GITHUB_PATH"
+          echo "" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/two" >> "$GITHUB_PATH"
+          command -v which-one || echo "not in this step"
+      - name: The later line comes first
+        run: |
+          which-one
+          echo "$PATH" | tr ':' '\n' | head -n 2 | xargs -n 1 basename
+      - run: |
+          echo "$RUNNER_TEMP/three" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/one" >> "$GITHUB_PATH"
+      - name: A directory added again moves to the front
+        run: |
+          which-one
+          echo "$PATH" | tr ':' '\n' | head -n 4 | sed '/^\//s#.*/##' | grep -E '^(one|two|three)$'
+      - name: Before the PATH that env sets
+        env:
+          PATH: /usr/bin:/bin
+        run: |
+          which-one
+          echo "$PATH" | tr ':' '\n' | tail -n 2
