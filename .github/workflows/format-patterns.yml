@@ -1,0 +1,34 @@
+# Row 13: patterns of format that are not valid.
+name: Patterns of format
+on: push
+jobs:
+  patterns:
+    runs-on: ubuntu-latest
+    steps:
+      - name: r13-1
+        continue-on-error: true
+        run: echo "r13-1 ${{ format('{') }}"
+      - name: r13-2
+        continue-on-error: true
+        run: echo "r13-2 ${{ format('}') }}"
+      - name: r13-3
+        continue-on-error: true
+        run: echo "r13-3 ${{ format('{}') }}"
+      - name: r13-4
+        continue-on-error: true
+        run: echo "r13-4 ${{ format('{a}', 1) }}"
+      - name: r13-5
+        continue-on-error: true
+        run: echo "r13-5 ${{ format('{0') }}"
+      - name: r13-6
+        continue-on-error: true
+        run: echo "r13-6 ${{ format('{0}}', 1) }}"
+      - name: r13-7
+        continue-on-error: true
+        run: echo "r13-7 ${{ format('{-1}', 1) }}"
+      - name: r13-8
+        continue-on-error: true
+        run: echo "r13-8 ${{ format('{ 0 }', 1) }}"
+      - name: r13-9
+        continue-on-error: true
+        run: echo "r13-9 ${{ format('{99999999999999999999}', 1) }}"
