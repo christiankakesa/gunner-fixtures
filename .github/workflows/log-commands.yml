@@ -1,0 +1,22 @@
+name: Commands on standard output
+on: push
+jobs:
+  commands:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Commands that are only text
+        run: |
+          echo "::error::an error"
+          echo "::warning file=a.txt,line=1::a warning"
+          echo "::notice::a notice"
+          echo "::debug::a debug line"
+          echo "::group::a group"
+          echo "inside"
+          echo "::endgroup::"
+          echo "the step goes on"
+      - id: old
+        name: The old commands have no effect
+        run: |
+          echo "::set-output name=old::value"
+          echo "::save-state name=old::value"
+      - run: echo "old output is '${{ steps.old.outputs.old }}'"
