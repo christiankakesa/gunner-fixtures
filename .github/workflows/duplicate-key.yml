@@ -1,9 +1,0 @@
-on: workflow_dispatch
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    env:
-      A: 1
-      A: 2
-    steps:
-      - run: make

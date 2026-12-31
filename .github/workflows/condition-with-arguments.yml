@@ -1,11 +1,12 @@
 on: workflow_dispatch
 jobs:
-  good:
+  first:
     runs-on: ubuntu-latest
     steps:
       - run: make
-  one:
-    needs: one
+  build:
+    needs: first
+    if: success('first')
     runs-on: ubuntu-latest
     steps:
       - run: make

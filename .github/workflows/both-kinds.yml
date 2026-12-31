@@ -1,7 +1,0 @@
-on: workflow_dispatch
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    environment: production
-    steps:
-      - run: echo ${{ github.ref == }}

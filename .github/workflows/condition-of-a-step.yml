@@ -1,0 +1,11 @@
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - if: github.ref == '' || secrets.A == ''
+        run: make
+      - if: github.ref == 'refs/heads/main' &&
+        run: make
+      - if: success('a')
+        run: make

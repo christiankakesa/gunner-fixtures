@@ -1,7 +1,0 @@
-on: workflow_dispatch
-jobs:
-  image:
-    runs-on: ubuntu-latest
-    snapshot: my-image
-    steps:
-      - run: make

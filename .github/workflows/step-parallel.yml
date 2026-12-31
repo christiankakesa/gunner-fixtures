@@ -1,8 +1,0 @@
-on: workflow_dispatch
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - parallel:
-          - run: make one
-          - run: make two

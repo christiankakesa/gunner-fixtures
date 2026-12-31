@@ -1,11 +1,16 @@
 on: workflow_dispatch
 jobs:
+  good:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
   one:
+    needs: [good, two]
     runs-on: ubuntu-latest
     steps:
       - run: make
   two:
-    needs: [one, three]
+    needs: one
     runs-on: ubuntu-latest
     steps:
       - run: make

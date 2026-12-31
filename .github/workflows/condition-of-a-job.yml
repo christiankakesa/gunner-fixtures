@@ -1,17 +1,15 @@
 on: workflow_dispatch
 jobs:
-  one:
-    needs: three
+  matrix:
+    if: matrix.a == 1
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        a: [1]
     steps:
       - run: make
-  two:
-    needs: one
-    runs-on: ubuntu-latest
-    steps:
-      - run: make
-  three:
-    needs: two
+  hash:
+    if: ${{ github.ref == '' || hashFiles('a') == '' }}
     runs-on: ubuntu-latest
     steps:
       - run: make

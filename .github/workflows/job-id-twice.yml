@@ -1,8 +1,10 @@
-name: Build
-description: Builds everything
 on: workflow_dispatch
 jobs:
   build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+  Build:
     runs-on: ubuntu-latest
     steps:
       - run: make

@@ -8,11 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: make
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - run: make
-  Build:
+  _fine-1:
     runs-on: ubuntu-latest
     steps:
       - run: make

@@ -1,8 +1,0 @@
-on: workflow_dispatch
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - id: server
-        run: make serve
-      - wait: server

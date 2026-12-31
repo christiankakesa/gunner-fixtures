@@ -5,7 +5,6 @@ concurrency: ${{ github.ref }}-${{ secrets.A }}
 jobs:
   build:
     name: Build ${{ runner.os }}
-    if: matrix.a == 1
     runs-on: ${{ env.LABEL }}
     env:
       B: ${{ steps.one.outputs.b }}
@@ -14,5 +13,4 @@ jobs:
       matrix:
         a: [1]
     steps:
-      - if: github.ref == '' || secrets.A == ''
-        run: echo ${{ always() }}
+      - run: echo ${{ always() }}

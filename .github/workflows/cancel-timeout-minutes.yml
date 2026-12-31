@@ -1,7 +1,0 @@
-on: workflow_dispatch
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    cancel-timeout-minutes: 1
-    steps:
-      - run: make

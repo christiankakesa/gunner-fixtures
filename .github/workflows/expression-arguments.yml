@@ -5,6 +5,4 @@ jobs:
     steps:
       - run: echo ${{ contains('a') }}
       - run: echo ${{ 1 && toJson(1, 2) }}
-      - if: success('a')
-        run: make
       - run: echo ${{ hashFiles() }}
