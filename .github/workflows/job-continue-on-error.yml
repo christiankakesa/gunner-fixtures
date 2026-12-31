@@ -1,0 +1,35 @@
+name: A job that may fail
+on: push
+jobs:
+  tolerated:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - run: exit 1
+      - if: failure()
+        run: echo "inside the job, failure() is true"
+  next:
+    needs: tolerated
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "tolerated is ${{ needs.tolerated.result }}"
+  on-failure:
+    needs: tolerated
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "must not run"
+  legs:
+    strategy:
+      matrix:
+        experimental: [false, true]
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.experimental }}
+    steps:
+      - run: test "${{ matrix.experimental }}" = false
+  after-legs:
+    needs: legs
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "legs is ${{ needs.legs.result }}"
