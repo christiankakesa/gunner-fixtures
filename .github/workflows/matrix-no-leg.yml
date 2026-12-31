@@ -1,0 +1,12 @@
+name: exclude removes every leg
+on: push
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [linux]
+        exclude:
+          - os: linux
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "matrix is null ${{ matrix == null }}, os is '${{ matrix.os }}'"
