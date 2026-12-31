@@ -1,0 +1,28 @@
+name: The phases of a Node action
+on: push
+jobs:
+  phases:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - id: greet
+        uses: ./actions/greet
+        with:
+          Who To Greet: world
+      - run: echo "output ${{ steps.greet.outputs.greeting }}, variable $FROM_ACTION"
+      - run: echo "STATE_started is ${STATE_started-not set}, INPUT_MODE is ${INPUT_MODE-not set}"
+      - uses: ./actions/greet
+        with:
+          who to greet: again
+          mode: quiet
+      - run: echo "the last step, before the post phases"
+  fails:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - id: greet
+        continue-on-error: true
+        uses: ./actions/greet
+        with:
+          mode: fail
+      - run: echo "${{ steps.greet.outcome }} ${{ steps.greet.conclusion }}, output ${{ steps.greet.outputs.greeting }}"
