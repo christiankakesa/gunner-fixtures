@@ -1,0 +1,62 @@
+name: Shells
+on: push
+jobs:
+  shells:
+    runs-on: ubuntu-latest
+    steps:
+      - id: default
+        name: Without shell, a failing pipe does not fail the step
+        run: |
+          false | true
+          case $SHELLOPTS in *pipefail*) echo "pipefail is on" ;; *) echo "pipefail is off" ;; esac
+          case $- in *e*) echo "errexit is on" ;; *) echo "errexit is off" ;; esac
+      - id: bash
+        name: With shell bash, it does
+        continue-on-error: true
+        shell: bash
+        run: |
+          case $SHELLOPTS in *pipefail*) echo "pipefail is on" ;; *) echo "pipefail is off" ;; esac
+          false | true
+          echo "must not be reached"
+      - id: errexit
+        name: The first failing command ends the script
+        continue-on-error: true
+        run: |
+          echo "one"
+          (exit 9)
+          echo "must not be reached"
+      - id: sh
+        shell: sh
+        continue-on-error: true
+        run: |
+          echo "bash: ${BASH_VERSION:+yes}"
+          false
+          echo "must not be reached"
+      - id: custom
+        name: A command of one's own
+        shell: env MARK=custom bash -e {0}
+        run: echo "MARK=$MARK"
+      - id: options
+        shell: bash {0}
+        run: |
+          false
+          echo "without -e the script goes on"
+      - id: missing
+        name: A shell that is not installed
+        continue-on-error: true
+        shell: no-such-shell-here {0}
+        run: echo "must not run"
+      - run: |
+          cat <<'EOF'
+          default ${{ steps.default.outcome }}
+          bash ${{ steps.bash.outcome }}
+          errexit ${{ steps.errexit.outcome }}
+          sh ${{ steps.sh.outcome }}
+          custom ${{ steps.custom.outcome }}
+          options ${{ steps.options.outcome }}
+          missing ${{ steps.missing.outcome }}
+          EOF
+      - name: Standard error, and a last line without a line end
+        run: |
+          echo "to standard error" >&2
+          printf 'no line end'
