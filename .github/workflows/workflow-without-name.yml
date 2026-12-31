@@ -1,0 +1,8 @@
+on: push
+jobs:
+  name:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "context ${{ github.workflow }}"
+          echo "variable $GITHUB_WORKFLOW"
