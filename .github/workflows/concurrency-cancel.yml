@@ -1,0 +1,32 @@
+name: The newer one cancels the active one
+on: push
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: cancel-${{ github.ref }}
+    steps:
+      - run: |
+          echo "first starts"
+          sleep 100
+          echo "must not be reached"
+      - if: cancelled()
+        run: echo "first was cancelled"
+  delay:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 20
+  second:
+    needs: delay
+    runs-on: ubuntu-latest
+    concurrency:
+      group: cancel-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'push' }}
+    steps:
+      - run: echo "second runs"
+  after:
+    needs: [first, second]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "first ${{ needs.first.result }}, second ${{ needs.second.result }}"
