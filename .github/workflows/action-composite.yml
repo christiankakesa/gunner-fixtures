@@ -1,0 +1,26 @@
+name: A composite action
+on: push
+jobs:
+  composite:
+    runs-on: ubuntu-latest
+    env:
+      LEVEL: job
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - id: same
+        run: echo 'value=of the workflow' >> "$GITHUB_OUTPUT"
+      - id: build
+        uses: ./actions/build
+        with:
+          target: app
+        env:
+          LEVEL: step
+      - run: |
+          echo "result ${{ steps.build.outputs.result }}, variable $FROM_COMPOSITE"
+          echo "the inner step is hidden: ${{ steps.same.outputs.value }}"
+      - id: fails
+        continue-on-error: true
+        uses: ./actions/build
+        with:
+          target: broken
+      - run: echo "${{ steps.fails.outcome }} ${{ steps.fails.conclusion }}"

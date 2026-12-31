@@ -1,0 +1,40 @@
+name: Build
+description: Runs steps, one of them another action
+inputs:
+  target:
+    description: What to build
+    required: true
+  mode:
+    description: How to build it
+    default: release
+outputs:
+  result:
+    description: The result
+    value: ${{ steps.same.outputs.value }} by ${{ steps.inner.outputs.name }}
+runs:
+  using: composite
+  steps:
+    - id: same
+      shell: bash
+      run: |
+        echo "build ${{ inputs.target }} (${{ inputs.mode }}), level $LEVEL"
+        echo "value=${{ inputs.target }} is built" >> "$GITHUB_OUTPUT"
+        echo "FROM_COMPOSITE=set inside" >> "$GITHUB_ENV"
+    - shell: bash
+      run: cat "${{ github.action_path }}/note.txt" "$GITHUB_ACTION_PATH/note.txt"
+    - id: inner
+      uses: ./actions/inner
+      with:
+        name: ${{ inputs.target }}-inner
+    - if: inputs.target == 'broken'
+      shell: bash
+      run: exit 7
+    - shell: bash
+      run: echo "only when nothing failed before"
+    - if: failure()
+      shell: bash
+      run: echo "failure() sees the steps of the action"
+    - if: always()
+      shell: bash
+      working-directory: actions
+      run: ls

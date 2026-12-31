@@ -1,0 +1,18 @@
+name: Inner
+description: An action inside an action
+inputs:
+  name:
+    description: A name
+    default: nobody
+outputs:
+  name:
+    description: The name again
+    value: ${{ steps.set.outputs.name }}
+runs:
+  using: composite
+  steps:
+    - id: set
+      shell: sh
+      run: |
+        echo "inner: ${{ inputs.name }}"
+        echo "name=${{ inputs.name }}" >> "$GITHUB_OUTPUT"
