@@ -1,0 +1,38 @@
+name: Group names that differ in case
+on: push
+jobs:
+  lower:
+    runs-on: ubuntu-latest
+    outputs:
+      start: ${{ steps.time.outputs.start }}
+      end: ${{ steps.time.outputs.end }}
+    concurrency: group-${{ github.ref }}
+    steps:
+      - id: time
+        run: |
+          echo "start=$(date +%s)" >> "$GITHUB_OUTPUT"
+          sleep 60
+          echo "end=$(date +%s)" >> "$GITHUB_OUTPUT"
+  upper:
+    runs-on: ubuntu-latest
+    outputs:
+      start: ${{ steps.time.outputs.start }}
+      end: ${{ steps.time.outputs.end }}
+    concurrency: GROUP-${{ github.ref }}
+    steps:
+      - id: time
+        run: |
+          echo "start=$(date +%s)" >> "$GITHUB_OUTPUT"
+          sleep 60
+          echo "end=$(date +%s)" >> "$GITHUB_OUTPUT"
+  check:
+    needs: [lower, upper]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          if [ ${{ needs.lower.outputs.end }} -le ${{ needs.upper.outputs.start }} ] || [ ${{ needs.upper.outputs.end }} -le ${{ needs.lower.outputs.start }} ]; then
+            echo "one after the other: the same group"
+          else
+            echo "at the same time: two groups"
+          fi
