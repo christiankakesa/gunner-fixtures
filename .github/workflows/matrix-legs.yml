@@ -1,0 +1,64 @@
+name: Legs of a matrix
+on: push
+jobs:
+  product:
+    strategy:
+      matrix:
+        size: [small, large]
+        version: [1, 2, 3]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ matrix.size }} ${{ matrix.version }}"
+  include-exclude:
+    strategy:
+      matrix:
+        fruit: [apple, pear]
+        animal: [cat, dog]
+        exclude:
+          - fruit: pear
+            animal: dog
+        include:
+          - colour: green
+          - colour: pink
+            animal: cat
+          - fruit: apple
+            shape: round
+          - fruit: banana
+          - fruit: banana
+            animal: cat
+    runs-on: ubuntu-latest
+    env:
+      LEG: ${{ toJson(matrix) }}
+    steps:
+      - run: echo "$LEG"
+  only-include:
+    strategy:
+      matrix:
+        include:
+          - name: a
+            value: 1
+          - name: b
+    runs-on: ubuntu-latest
+    env:
+      LEG: ${{ toJson(matrix) }}
+    steps:
+      - run: echo "$LEG"
+  dotted-name:
+    strategy:
+      matrix:
+        node.version: [24]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ matrix['node.version'] }} ${{ matrix.NODE == null }}"
+  no-matrix:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "matrix is null ${{ matrix == null }}, a value is null ${{ matrix.any == null }}"
+  named:
+    name: named ${{ matrix.n }} (${{ github.event_name }})
+    strategy:
+      matrix:
+        n: [1, 2]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "job ID $GITHUB_JOB"
