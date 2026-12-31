@@ -1,0 +1,14 @@
+name: The env of the workflow has no result
+on: push
+env:
+  BAD: ${{ fromJson('{') }}
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "must not run"
+  second:
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "must not run"
