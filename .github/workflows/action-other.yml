@@ -1,0 +1,14 @@
+name: An action of an unknown kind
+on: push
+jobs:
+  other:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - id: act
+        uses: ./actions/other
+      - run: echo "must not run"
+  beside:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "the other job goes on"

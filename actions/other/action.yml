@@ -1,0 +1,5 @@
+name: Other
+description: Its kind does not exist
+runs:
+  using: node99
+  main: main.js
