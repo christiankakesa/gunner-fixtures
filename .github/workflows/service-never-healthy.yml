@@ -1,0 +1,21 @@
+name: A service that never becomes healthy
+on: push
+jobs:
+  never-healthy:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+        env:
+          POSTGRES_PASSWORD: not-a-secret
+        options: --health-cmd false --health-interval 1s --health-retries 2
+    steps:
+      - run: echo "must not run"
+      - if: always()
+        run: echo "is a clean-up step reached?"
+  after:
+    needs: never-healthy
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "the job is ${{ needs.never-healthy.result }}"
