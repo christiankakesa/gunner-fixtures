@@ -1,0 +1,364 @@
+name: Expressions
+on: push
+jobs:
+  values:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Section 2.1
+        run: |
+          cat <<'EOF'
+          001 ${{ toJson('}}') }}
+          EOF
+      - name: Section 3.1
+        run: |
+          cat <<'EOF'
+          002 ${{ toJson('it''s') }}
+          003 ${{ toJson(-1.5e+3) }}
+          004 ${{ toJson(.5) }}
+          005 ${{ toJson(0x1F) }}
+          006 ${{ toJson(0o17) }}
+          007 ${{ toJson(+5) }}
+          008 ${{ toJson(1.) }}
+          009 ${{ toJson(contains  ('abc', 'b')) }}
+          EOF
+      - name: Section 3.3
+        run: |
+          cat <<'EOF'
+          010 ${{ toJson(!2 < 3) }}
+          011 ${{ toJson(3 < 2 < 1) }}
+          012 ${{ toJson(2 <= 3 == true) }}
+          013 ${{ toJson(1 || 2 && 3) }}
+          EOF
+      - name: Section 4.1
+        run: |
+          cat <<'EOF'
+          014 ${{ toJson(!'false') }}
+          015 ${{ toJson(!'0') }}
+          016 ${{ toJson(!fromJson('[]')) }}
+          017 ${{ toJson(!fromJson('{}')) }}
+          018 ${{ toJson(!-0) }}
+          019 ${{ toJson(!NaN) }}
+          020 ${{ toJson(!'') }}
+          021 ${{ toJson(!null) }}
+          EOF
+      - name: Section 4.2
+        run: |
+          cat <<'EOF'
+          022 ${{ toJson(null == 0) }}
+          023 ${{ toJson(true == 1) }}
+          024 ${{ toJson('' == 0) }}
+          025 ${{ toJson('  12  ' == 12) }}
+          026 ${{ toJson('+1.2e2' == 120) }}
+          027 ${{ toJson('.5' == 0.5) }}
+          028 ${{ toJson('1.' == 1) }}
+          029 ${{ toJson('0xff' == 255) }}
+          030 ${{ toJson(0xffffffff) }}
+          031 ${{ toJson('0xffffffff' == -1) }}
+          032 ${{ toJson('0x100000000' == 4294967296) }}
+          033 ${{ toJson('0XFF' == 255) }}
+          034 ${{ toJson('-0xff' == -255) }}
+          035 ${{ toJson('0o17' == 15) }}
+          036 ${{ toJson('0o37777777777' == -1) }}
+          037 ${{ toJson('+Infinity' == Infinity) }}
+          038 ${{ toJson('-Infinity' == -Infinity) }}
+          039 ${{ toJson('infinity' == Infinity) }}
+          040 ${{ toJson('1_000' == 1000) }}
+          041 ${{ toJson('1,000' == 1000) }}
+          042 ${{ toJson('1 2' == 12) }}
+          043 ${{ toJson('1e400' == Infinity) }}
+          EOF
+      - name: Section 4.3
+        run: |
+          cat <<'EOF'
+          044 ${{ toJson(format('{0}', 0.0001)) }}
+          045 ${{ toJson(format('{0}', 120)) }}
+          046 ${{ toJson(format('{0}', 100000000000000)) }}
+          047 ${{ toJson(format('{0}', 1000000000000000)) }}
+          048 ${{ toJson(format('{0}', 0.00001)) }}
+          049 ${{ toJson(format('{0}', 1e100)) }}
+          050 ${{ toJson(format('{0}', -0)) }}
+          051 ${{ toJson(format('{0}', 0.84551240822557006)) }}
+          052 ${{ toJson(format('{0}', 123456789012345678)) }}
+          053 ${{ toJson(format('{0}{1}{2}', null, true, fromJson('[1]'))) }}
+          054 ${{ toJson(format('{0}', fromJson('{}'))) }}
+          EOF
+      - name: Section 5.1
+        run: |
+          cat <<'EOF'
+          055 ${{ toJson('a' && 'b') }}
+          056 ${{ toJson('' && 'b') }}
+          057 ${{ toJson(0 || 'b') }}
+          058 ${{ toJson(true && '' || 'y') }}
+          EOF
+      - name: Section 5.2
+        run: |
+          cat <<'EOF'
+          059 ${{ toJson('Main' == 'main') }}
+          060 ${{ toJson(true == 'true') }}
+          061 ${{ toJson(true == '1') }}
+          062 ${{ toJson(false == '') }}
+          063 ${{ toJson(null == '') }}
+          064 ${{ toJson('1.0' == 1) }}
+          065 ${{ toJson('1.0' == '1') }}
+          066 ${{ toJson(NaN == NaN) }}
+          067 ${{ toJson(NaN != NaN) }}
+          068 ${{ toJson(fromJson('[]') == fromJson('[]')) }}
+          069 ${{ toJson(github.event == github.event) }}
+          070 ${{ toJson(fromJson('[]') == '') }}
+          071 ${{ toJson(fromJson('{}') == null) }}
+          072 ${{ toJson('é' == 'É') }}
+          EOF
+      - name: Section 5.3
+        run: |
+          cat <<'EOF'
+          073 ${{ toJson(null >= null) }}
+          074 ${{ toJson(null > null) }}
+          075 ${{ toJson('a' < 'B') }}
+          076 ${{ toJson('_' < 'a') }}
+          077 ${{ toJson(false < true) }}
+          078 ${{ toJson(NaN < 1) }}
+          079 ${{ toJson(NaN >= NaN) }}
+          080 ${{ toJson(fromJson('[]') >= fromJson('[]')) }}
+          081 ${{ toJson(fromJson('[]') < 1) }}
+          082 ${{ toJson('10' < 9) }}
+          083 ${{ toJson('10' < '9') }}
+          EOF
+      - name: Section 6
+        run: |
+          cat <<'EOF'
+          084 ${{ toJson(fromJson('{"a":{"b":1}}').a.b) }}
+          085 ${{ toJson(fromJson('{"a":{"b":1}}')['a']['B']) }}
+          086 ${{ toJson(fromJson('{"a":1}').b.c.d) }}
+          087 ${{ toJson(fromJson('[1,2]')[5]) }}
+          088 ${{ toJson(fromJson('[1,2]')[-1]) }}
+          089 ${{ toJson(fromJson('[1,2]')[null]) }}
+          090 ${{ toJson(fromJson('[1,2]')[1.9]) }}
+          091 ${{ toJson(fromJson('[1,2]')['1']) }}
+          092 ${{ toJson(fromJson('[1,2]')['x']) }}
+          093 ${{ toJson(fromJson('[1,2]')[fromJson('[]')]) }}
+          094 ${{ toJson(fromJson('{"1":"one"}')[1]) }}
+          095 ${{ toJson(fromJson('{"a":1}').*) }}
+          096 ${{ toJson(join(fromJson('[{"n":1},{"m":2},{"n":3}]').*.n)) }}
+          097 ${{ toJson(join(fromJson('{"a":{"n":1},"b":{"n":2}}').*.n)) }}
+          098 ${{ toJson(join(fromJson('[["a","b"],["c"]]').*[1])) }}
+          099 ${{ toJson(join(fromJson('[["a","b"],["c"]]').*.*)) }}
+          100 ${{ toJson(fromJson('"text"').*) }}
+          101 ${{ toJson(fromJson('[{"n":null},{"m":2}]').*.n) }}
+          EOF
+      - name: Section 9
+        run: |
+          cat <<'EOF'
+          102 ${{ toJson(contains('Hello', 'ELL')) }}
+          103 ${{ toJson(contains('abc', '')) }}
+          104 ${{ toJson(contains(fromJson('["push","pull_request"]'), 'pull')) }}
+          105 ${{ toJson(contains(fromJson('[0]'), '')) }}
+          106 ${{ toJson(contains(fromJson('{"a":"b"}'), 'b')) }}
+          107 ${{ toJson(contains('abc', fromJson('[]'))) }}
+          108 ${{ toJson(startsWith('abc', '')) }}
+          109 ${{ toJson(endsWith(123, 3)) }}
+          110 ${{ toJson(startsWith(fromJson('[]'), 'A')) }}
+          111 ${{ toJson(join(fromJson('[1,null,true,[]]'), '-')) }}
+          112 ${{ toJson(join(fromJson('["a","b"]'), null)) }}
+          113 ${{ toJson(join(fromJson('["a","b"]'), fromJson('[]'))) }}
+          114 ${{ toJson(join('text', '-')) }}
+          115 ${{ toJson(join(fromJson('{"a":1}'))) }}
+          116 ${{ toJson(CONTAINS('a', 'A')) }}
+          EOF
+      - name: Section 9.1
+        run: |
+          cat <<'EOF'
+          117 ${{ toJson(format('{{{0}}}', 'a')) }}
+          118 ${{ toJson(format('{0}{0}', 'a')) }}
+          119 ${{ toJson(format('a', fromJson('{'))) }}
+          120 ${{ toJson(format('{00}', 'a')) }}
+          EOF
+      - name: Section 9.2
+        run: |
+          cat <<'EOF'
+          121 ${{ toJson(toJson(fromJson('{"b":[],"a":{},"C":"x"}'))) }}
+          122 ${{ toJson(toJson('<>&''"\/')) }}
+          123 ${{ toJson(toJson(fromJson('"\u0001\t\n\u007f\u2028é"'))) }}
+          124 ${{ toJson(fromJson('{"a":1,"A":2}')) }}
+          125 ${{ toJson(fromJson(true)) }}
+          126 ${{ toJson(fromJson(12)) }}
+          127 ${{ toJson(fromJson('12345678901234567890')) }}
+          128 ${{ toJson(fromJson('"2026-01-02T03:04:05Z"')) }}
+          129 ${{ toJson(fromJson('[1.0, 1e3, -0]')) }}
+          130 ${{ toJson(fromJson(' [1] ')) }}
+          EOF
+      - name: Section 5.2
+        run: |
+          cat <<'EOF'
+          131 ${{ toJson(fromJson('"\u0131"') == 'I') }}
+          132 ${{ toJson(fromJson('"\u0130"') == 'i') }}
+          133 ${{ toJson(fromJson('"\u017f"') == 's') }}
+          134 ${{ toJson(fromJson('"\u017f"') == 'S') }}
+          135 ${{ toJson(fromJson('"\u212a"') == 'k') }}
+          136 ${{ toJson(fromJson('"\u212a"') == 'K') }}
+          137 ${{ toJson(fromJson('"\u00b5"') == fromJson('"\u03bc"')) }}
+          138 ${{ toJson(fromJson('"\u00b5"') == fromJson('"\u039c"')) }}
+          139 ${{ toJson(fromJson('"\u00df"') == fromJson('"\u1e9e"')) }}
+          140 ${{ toJson(fromJson('"\u00df"') == 'SS') }}
+          141 ${{ toJson(fromJson('"\u01c6"') == fromJson('"\u01c5"')) }}
+          142 ${{ toJson(fromJson('"\u03c2"') == fromJson('"\u03c3"')) }}
+          143 ${{ toJson(fromJson('"\u1c80"') == fromJson('"\u0432"')) }}
+          144 ${{ toJson(fromJson('"\u00ff"') == fromJson('"\u0178"')) }}
+          145 ${{ toJson(fromJson('"\ud801\udc28"') == fromJson('"\ud801\udc00"')) }}
+          146 ${{ toJson(fromJson('"e\u0301"') == fromJson('"\u00e9"')) }}
+          EOF
+      - name: Section 5.3
+        run: |
+          cat <<'EOF'
+          147 ${{ toJson(fromJson('"\u0131"') < 'J') }}
+          EOF
+      - name: Section 4.2
+        run: |
+          cat <<'EOF'
+          148 ${{ toJson('INFINITY' == Infinity) }}
+          149 ${{ toJson('-infinity' == -Infinity) }}
+          150 ${{ toJson('nan' == 0) }}
+          151 ${{ toJson('0x' == 0) }}
+          152 ${{ toJson('0xfffffffff' == 0) }}
+          153 ${{ toJson('1e5' == 100000) }}
+          154 ${{ toJson('12abc' == 12) }}
+          EOF
+      - name: Section 4.3
+        run: |
+          cat <<'EOF'
+          155 ${{ toJson(format('{0}', fromJson('-0.0'))) }}
+          156 ${{ toJson(toJson(-0)) }}
+          157 ${{ toJson(-0 == 0) }}
+          158 ${{ toJson(format('{0}', 1e15)) }}
+          159 ${{ toJson(format('{0}', 999999999999999.9)) }}
+          160 ${{ toJson(format('{0}', 0.1)) }}
+          161 ${{ toJson(format('{0}', Infinity)) }}
+          162 ${{ toJson(format('{0}', -Infinity)) }}
+          163 ${{ toJson(format('{0}', NaN)) }}
+          EOF
+      - name: Section 9.2
+        run: |
+          cat <<'EOF'
+          164 ${{ toJson(fromJson('{"b":1,"a":2,"B":3}')) }}
+          165 ${{ toJson(fromJson('"\ud83d"')) }}
+          166 ${{ toJson(toJson(fromJson('"\u007f\u0080\u0085\u009f\u00a0\u2028\u2029\ufeff"'))) }}
+          167 ${{ toJson(toJson(fromJson('"\u001f\b\f\r/"'))) }}
+          168 ${{ toJson(toJson(fromJson('"\ud83d\ude00"'))) }}
+          EOF
+      - name: Section 4.2
+        run: |
+          cat <<'EOF'
+          169 ${{ toJson('٣' == 3) }}
+          170 ${{ toJson(fromJson('"\u00a012\u00a0"') == 12) }}
+          171 ${{ toJson('+0x10' == 16) }}
+          172 ${{ toJson('1e+5' == 100000) }}
+          EOF
+      - name: Section 6
+        run: |
+          cat <<'EOF'
+          173 ${{ toJson(fromJson('{"a":{"b":1}}')['a.b']) }}
+          174 ${{ toJson(fromJson('{"a":1,"b":{"a":2}}').*.a) }}
+          175 ${{ toJson(fromJson('{"a":[{"n":1},{"n":2}]}').a.*.n) }}
+          176 ${{ toJson(fromJson('[{"a":[{"n":1}]},{"a":[{"n":2},{"m":3}]}]').*.a.*.n) }}
+          177 ${{ toJson(fromJson('[[1,2],[3]]').*.*) }}
+          178 ${{ toJson(fromJson('{"a":1}')[true]) }}
+          179 ${{ toJson(fromJson('{"true":1}')[true]) }}
+          180 ${{ toJson(fromJson('[7]')[false]) }}
+          EOF
+  errors:
+    runs-on: ubuntu-latest
+    steps:
+      - continue-on-error: true
+        run: |
+          cat <<'EOF'
+          001 ${{ toJson(fromJson('{')) }}
+          EOF
+      - continue-on-error: true
+        run: |
+          cat <<'EOF'
+          002 ${{ toJson(fromJson('')) }}
+          EOF
+      - continue-on-error: true
+        run: |
+          cat <<'EOF'
+          003 ${{ toJson(fromJson(null)) }}
+          EOF
+      - continue-on-error: true
+        run: |
+          cat <<'EOF'
+          004 ${{ toJson(fromJson('1 2')) }}
+          EOF
+      - continue-on-error: true
+        run: |
+          cat <<'EOF'
+          005 ${{ toJson(fromJson('[1] // a comment')) }}
+          EOF
+      - continue-on-error: true
+        run: |
+          cat <<'EOF'
+          006 ${{ toJson(fromJson('/* a comment */ [1]')) }}
+          EOF
+      - continue-on-error: true
+        run: |
+          cat <<'EOF'
+          007 ${{ toJson(fromJson('{''a'':1}')) }}
+          EOF
+      - continue-on-error: true
+        run: |
+          cat <<'EOF'
+          008 ${{ toJson(fromJson('{a:1}')) }}
+          EOF
+      - continue-on-error: true
+        run: |
+          cat <<'EOF'
+          009 ${{ toJson(fromJson('[1,]')) }}
+          EOF
+      - continue-on-error: true
+        run: |
+          cat <<'EOF'
+          010 ${{ toJson(fromJson('NaN')) }}
+          EOF
+      - continue-on-error: true
+        run: |
+          cat <<'EOF'
+          011 ${{ toJson(fromJson('0x10')) }}
+          EOF
+      - continue-on-error: true
+        run: |
+          cat <<'EOF'
+          012 ${{ toJson(fromJson('01')) }}
+          EOF
+      - continue-on-error: true
+        run: |
+          cat <<'EOF'
+          013 ${{ toJson(fromJson('True')) }}
+          EOF
+      - continue-on-error: true
+        run: |
+          cat <<'EOF'
+          014 ${{ toJson(format('{0')) }}
+          EOF
+      - continue-on-error: true
+        run: |
+          cat <<'EOF'
+          015 ${{ toJson(format('{0}}', 'a')) }}
+          EOF
+      - continue-on-error: true
+        run: |
+          cat <<'EOF'
+          016 ${{ toJson(format('{0:N2}', 1)) }}
+          EOF
+      - continue-on-error: true
+        run: |
+          cat <<'EOF'
+          017 ${{ toJson(format('{0} {1}', 'a')) }}
+          EOF
+      - continue-on-error: true
+        run: |
+          cat <<'EOF'
+          018 ${{ toJson(format('{ 0 }', 'a')) }}
+          EOF
+      - continue-on-error: true
+        run: |
+          cat <<'EOF'
+          019 ${{ toJson(format('{-1}', 'a')) }}
+          EOF
