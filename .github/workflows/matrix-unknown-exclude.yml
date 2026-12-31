@@ -1,0 +1,12 @@
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [linux, other]
+        exclude:
+          - os: other
+            version: 3
+    steps:
+      - run: make

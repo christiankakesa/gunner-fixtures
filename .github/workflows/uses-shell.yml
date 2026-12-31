@@ -1,0 +1,9 @@
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ./actions/build
+        shell: bash
+      - uses: ./actions/build
+        working-directory: src

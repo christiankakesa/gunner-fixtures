@@ -1,0 +1,9 @@
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      A: a
+      ${{ insert }}: ${{ matrix }}
+    steps:
+      - run: make

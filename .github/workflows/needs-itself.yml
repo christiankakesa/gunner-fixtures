@@ -1,0 +1,11 @@
+on: workflow_dispatch
+jobs:
+  good:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+  one:
+    needs: one
+    runs-on: ubuntu-latest
+    steps:
+      - run: make

@@ -1,0 +1,17 @@
+name: On ${{ github.ref }}
+on: workflow_dispatch
+defaults:
+  run:
+    shell: ${{ github.ref }}
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+  second:
+    needs: ${{ github.ref }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: ${{ github.ref }}
+        shell: ${{ github.ref }}
+        run: make

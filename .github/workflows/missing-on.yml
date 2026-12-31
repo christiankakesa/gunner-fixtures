@@ -1,0 +1,6 @@
+name: No event
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make

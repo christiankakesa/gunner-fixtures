@@ -1,0 +1,18 @@
+on: workflow_dispatch
+jobs:
+  1st:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+  with space:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+  Build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make

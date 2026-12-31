@@ -1,0 +1,7 @@
+on: workflow_dispatch
+description: not reported, because the file cannot be read
+jobs:
+  build:
+    runs-on: [ubuntu-latest
+    steps:
+      - run: make

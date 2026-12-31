@@ -1,0 +1,15 @@
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ${{ github.ref = 'x' }}
+      - run: echo ${{ "main" }}
+      - run: echo ${{ 1 + 2 }}
+      - run: echo ${{ (true }}
+      - run: echo ${{ 'abc'.x }}
+      - if: github.ref == 'refs/heads/main' &&
+        run: make
+      - run: |
+          echo "one"
+          echo "${{ true ? 1 : 2 }}"

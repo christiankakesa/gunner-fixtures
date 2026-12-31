@@ -1,0 +1,9 @@
+on: workflow_dispatch
+concurrency:
+  group: deploy
+  queue: max
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
