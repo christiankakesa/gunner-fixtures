@@ -1,0 +1,10 @@
+name: Exact case
+on: workflow_dispatch
+jobs:
+  literals:
+    runs-on: ubuntu-latest
+    steps:
+      - name: r03c
+        run: echo "r03c ${{ toJson(Infinity > 1) }}"
+      - name: r03d
+        run: echo "r03d ${{ toJson(NaN == 1) }}"
