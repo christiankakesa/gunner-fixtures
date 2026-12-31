@@ -1,0 +1,75 @@
+name: Workflow command files
+on: push
+jobs:
+  files:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.write.outputs.version }}
+      text: ${{ steps.write.outputs.text }}
+      nothing: ${{ steps.write.outputs.empty }}
+    steps:
+      - id: write
+        name: Every accepted form
+        run: |
+          {
+            echo 'version=1.2'
+            echo 'url=a=b'
+            echo 'empty='
+            echo ''
+            echo 'text<<EOF'
+            echo 'a'
+            echo ''
+            echo 'b'
+            echo 'EOF'
+            echo 'nothing<<EOF'
+            echo 'EOF'
+            echo 'arrows=x<<y'
+            echo ' spaced = kept '
+            echo 'twice=first'
+            echo 'twice=second'
+            echo 'near<<END'
+            echo ' END'
+            echo 'END '
+            echo 'END'
+            printf 'return=with\r\n'
+            echo 'Case=upper'
+          } >> "$GITHUB_OUTPUT"
+          echo "visible to the step that wrote it: '${{ steps.write.outputs.version }}'"
+      - name: What later steps see
+        env:
+          OUTPUTS: ${{ toJson(steps.write.outputs) }}
+          NOTHING: ${{ steps.write.outputs.not_there == null }}
+          EMPTY: ${{ steps.write.outputs.empty == '' }}
+          CASE: ${{ steps.WRITE.outputs.cASE }}
+        run: |
+          echo "$OUTPUTS"
+          echo "unknown output is null: $NOTHING"
+          echo "empty output is '': $EMPTY"
+          echo "names ignore case: $CASE"
+      - name: Without a line end, and with a byte order mark
+        id: edges
+        run: |
+          printf '\357\273\277first=1\nlast=no line end' >> "$GITHUB_OUTPUT"
+      - run: |
+          echo "first=${{ steps.edges.outputs.first }} last=${{ steps.edges.outputs.last }}"
+      - name: A step without an ID
+        run: echo 'lost=1' >> "$GITHUB_OUTPUT"
+      - name: Values written by a step that fails
+        id: fails
+        continue-on-error: true
+        run: |
+          echo 'before=kept' >> "$GITHUB_OUTPUT"
+          echo 'FROM_FAILED=kept' >> "$GITHUB_ENV"
+          exit 3
+      - run: |
+          echo "output ${{ steps.fails.outputs.before }}, variable $FROM_FAILED"
+      - name: State does not reach other steps
+        run: echo 'thing=1' >> "$GITHUB_STATE"
+      - run: echo "STATE_thing=${STATE_thing-not set}"
+  read:
+    needs: files
+    runs-on: ubuntu-latest
+    env:
+      OUTPUTS: ${{ toJson(needs.files.outputs) }}
+    steps:
+      - run: echo "$OUTPUTS"
