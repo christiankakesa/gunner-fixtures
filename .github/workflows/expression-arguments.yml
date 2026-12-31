@@ -1,8 +1,0 @@
-on: workflow_dispatch
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo ${{ contains('a') }}
-      - run: echo ${{ 1 && toJson(1, 2) }}
-      - run: echo ${{ hashFiles() }}
