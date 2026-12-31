@@ -1,0 +1,21 @@
+name: Values that keep their type
+on: push
+jobs:
+  list:
+    runs-on: ${{ fromJson('["ubuntu-latest"]') }}
+    timeout-minutes: ${{ fromJson('5') }}
+    continue-on-error: ${{ github.ref == '' }}
+    env:
+      NUMBER: ${{ 1.50 }}
+      BOOLEAN: ${{ true }}
+      NOTHING: ${{ null }}
+      MIXED: a${{ 1.50 }}b${{ null }}c${{ true }}
+      BRACES: ${{ '}}' }}
+      SPACES: "  ${{ 'x' }}  "
+    steps:
+      - run: |
+          echo "NUMBER=$NUMBER BOOLEAN=$BOOLEAN NOTHING='$NOTHING'"
+          echo "MIXED=$MIXED BRACES=$BRACES SPACES='$SPACES'"
+      - name: ${{ format('A name with {0}', 'an expression') }}
+        run: |
+          echo "not an expression: \$ {{ github.ref }}"
