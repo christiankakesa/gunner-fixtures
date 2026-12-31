@@ -1,0 +1,64 @@
+name: Status functions in steps
+on: push
+jobs:
+  fails:
+    runs-on: ubuntu-latest
+    steps:
+      - id: first
+        run: echo "first"
+      - id: tolerated
+        continue-on-error: true
+        run: exit 4
+      - id: after-tolerated
+        run: echo "a tolerated failure leaves success() true"
+      - id: failure-too-early
+        if: failure()
+        run: echo "must not run"
+      - id: breaks
+        run: exit 5
+      - id: none
+        run: echo "must not run"
+      - id: implicit
+        if: github.ref != ''
+        run: echo "must not run"
+      - id: explicit
+        if: success()
+        run: echo "must not run"
+      - id: on-failure
+        if: failure()
+        run: echo "failure() runs"
+      - id: trap
+        if: github.ref == 'nothing' || failure()
+        run: echo "a status function turns the implicit success() off"
+      - id: on-failure-false
+        if: failure() && github.ref == 'nothing'
+        run: echo "must not run"
+      - id: on-cancelled
+        if: cancelled()
+        run: echo "must not run"
+      - id: always
+        if: always()
+        run: echo "always() runs"
+      - id: not-cancelled
+        if: '!cancelled()'
+        run: echo "!cancelled() runs"
+      - name: Results
+        if: always()
+        env:
+          STEPS: ${{ toJson(steps) }}
+        run: |
+          cat <<'EOF'
+          first ${{ steps.first.outcome }} ${{ steps.first.conclusion }}
+          tolerated ${{ steps.tolerated.outcome }} ${{ steps.tolerated.conclusion }}
+          breaks ${{ steps.breaks.outcome }} ${{ steps.breaks.conclusion }}
+          none ${{ steps.none.outcome }} ${{ steps.none.conclusion }}
+          implicit ${{ steps.implicit.conclusion }}
+          explicit ${{ steps.explicit.conclusion }}
+          on-failure ${{ steps.on-failure.conclusion }}
+          on-cancelled ${{ steps.on-cancelled.conclusion }}
+          later step is null ${{ steps.later == null }}
+          EOF
+          echo "$STEPS"
+      - id: later
+        if: always()
+        run: exit 6
