@@ -1,0 +1,38 @@
+name: max-parallel
+on: push
+jobs:
+  one-by-one:
+    strategy:
+      max-parallel: 1
+      matrix:
+        leg: [1, 2, 3]
+    runs-on: ubuntu-latest
+    outputs:
+      last: ${{ steps.set.outputs.last }}
+      start-1: ${{ steps.set.outputs.start-1 }}
+      start-2: ${{ steps.set.outputs.start-2 }}
+      start-3: ${{ steps.set.outputs.start-3 }}
+      end-1: ${{ steps.set.outputs.end-1 }}
+      end-2: ${{ steps.set.outputs.end-2 }}
+      end-3: ${{ steps.set.outputs.end-3 }}
+    steps:
+      - id: set
+        run: |
+          echo "start-${{ matrix.leg }}=$(date +%s)" >> "$GITHUB_OUTPUT"
+          sleep 3
+          echo "end-${{ matrix.leg }}=$(date +%s)" >> "$GITHUB_OUTPUT"
+          echo 'last=leg ${{ matrix.leg }}' >> "$GITHUB_OUTPUT"
+  check:
+    needs: one-by-one
+    runs-on: ubuntu-latest
+    env:
+      TIMES: ${{ toJson(needs.one-by-one.outputs) }}
+    steps:
+      - name: The legs never ran at the same time
+        run: |
+          get() { echo "$TIMES" | sed -n "s/.*\"$1\": \"\([0-9]*\)\".*/\1/p"; }
+          for i in 1 2 3; do echo "$(get start-$i) $(get end-$i)"; done | sort -n > times
+          awk 'NR > 1 && $1 < end { bad = 1 } { end = $2 } END { print (bad ? "overlap" : "no overlap") }' times
+          wc -l < times
+      - name: The last leg to finish gives the output
+        run: echo "last is ${{ needs.one-by-one.outputs.last }}"
