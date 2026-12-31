@@ -1,0 +1,57 @@
+name: Mistakes in workflow command files
+on: push
+jobs:
+  errors:
+    runs-on: ubuntu-latest
+    steps:
+      - id: plain
+        name: No equals sign and no marker
+        continue-on-error: true
+        run: |
+          echo 'good=1' >> "$GITHUB_OUTPUT"
+          echo 'just text' >> "$GITHUB_OUTPUT"
+          echo 'after=1' >> "$GITHUB_OUTPUT"
+      - id: noname
+        name: Empty name
+        continue-on-error: true
+        run: echo '=value' >> "$GITHUB_OUTPUT"
+      - id: nodelimiter
+        name: Empty delimiter
+        continue-on-error: true
+        run: echo 'name<<' >> "$GITHUB_OUTPUT"
+      - id: neither
+        name: Empty name before a marker
+        continue-on-error: true
+        run: echo '<<EOF' >> "$GITHUB_OUTPUT"
+      - id: open
+        name: The delimiter never comes
+        continue-on-error: true
+        run: printf 'text<<EOF\nline\n' >> "$GITHUB_OUTPUT"
+      - id: env
+        name: The same in GITHUB_ENV
+        continue-on-error: true
+        run: |
+          echo 'BEFORE=kept' >> "$GITHUB_ENV"
+          echo 'no sign' >> "$GITHUB_ENV"
+          echo 'AFTER=lost' >> "$GITHUB_ENV"
+      - id: envname
+        name: Empty name in GITHUB_ENV
+        continue-on-error: true
+        run: echo '=value' >> "$GITHUB_ENV"
+      - id: state
+        name: The same in GITHUB_STATE
+        continue-on-error: true
+        run: echo 'no sign' >> "$GITHUB_STATE"
+      - name: Results
+        run: |
+          cat <<'EOF'
+          plain ${{ steps.plain.outcome }} ${{ steps.plain.conclusion }} good=${{ steps.plain.outputs.good }} after=${{ steps.plain.outputs.after }}
+          noname ${{ steps.noname.outcome }}
+          nodelimiter ${{ steps.nodelimiter.outcome }}
+          neither ${{ steps.neither.outcome }}
+          open ${{ steps.open.outcome }} text=${{ steps.open.outputs.text }}
+          env ${{ steps.env.outcome }}
+          envname ${{ steps.envname.outcome }}
+          state ${{ steps.state.outcome }}
+          EOF
+          echo "BEFORE=${BEFORE-not set} AFTER=${AFTER-not set}"
