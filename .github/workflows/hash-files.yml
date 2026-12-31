@@ -1,0 +1,112 @@
+name: hashFiles
+on: push
+jobs:
+  hash:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Files, created in no particular order
+        run: |
+          mkdir -p tree/a/.dot tree/Z tree/a.d other
+          put() { printf '%s\n' "$2" > "$1"; }
+          put tree/é.txt 'e with an accent'
+          put tree/a.txt 'small a'
+          put tree/Z/1.txt 'in Z'
+          put tree/_c.txt 'underscore'
+          put tree/a/z.txt 'in a'
+          put tree/B.txt 'large b'
+          put tree/a-b.txt 'hyphen'
+          put tree/9.txt 'nine'
+          put tree/a.d/in.txt 'in a.d'
+          put tree/10.txt 'ten'
+          put tree/a/.dot/x.txt 'below a dot directory'
+          put tree/.hidden.txt 'a dot file'
+          put other/two.log 'two'
+          put other/one.txt 'one'
+          : > other/empty.txt
+          put 10 'a name that is a number'
+          mkdir links
+          put "$RUNNER_TEMP/outside.txt" 'outside of the workspace'
+          ln -s ../tree/a.txt links/file.txt
+          ln -s ../tree/a links/directory
+          ln -s "$RUNNER_TEMP/outside.txt" links/outside.txt
+          mkdir broken
+          ln -s nowhere broken/link.txt
+      - name: Patterns
+        run: |
+          cat <<'EOF'
+          one-file ${{ hashFiles('tree/a.txt') }}
+          empty-file ${{ hashFiles('other/empty.txt') }}
+          order-in-directories ${{ hashFiles('tree/**') }}
+          order-of-names ${{ hashFiles('tree/*.txt') }}
+          order-of-patterns ${{ hashFiles('tree/a/**', 'other/**') }}
+          order-of-patterns-reversed ${{ hashFiles('other/**', 'tree/a/**') }}
+          order-with-nested-roots ${{ hashFiles('tree/a/**', 'tree/**') }}
+          order-with-single-files ${{ hashFiles('tree/a.txt', 'tree/B.txt') }}
+          order-with-single-files-reversed ${{ hashFiles('tree/B.txt', 'tree/a.txt') }}
+          same-file-twice ${{ hashFiles('tree/a.txt', 'tree/*.txt', 'tree/a.txt') }}
+          any-depth ${{ hashFiles('**/*.txt', '!links/**', '!broken/**') }}
+          exclude ${{ hashFiles('tree/**', '!tree/a/**') }}
+          exclude-then-include ${{ hashFiles('tree/**', '!tree/a/**', 'tree/a/z.txt') }}
+          exclude-first ${{ hashFiles('!tree/a/**', 'tree/**') }}
+          only-exclude ${{ hashFiles('!tree/a/**') }}
+          question-mark ${{ hashFiles('tree/?.txt') }}
+          set ${{ hashFiles('tree/[aB].txt') }}
+          range ${{ hashFiles('tree/[0-9].txt') }}
+          braces ${{ hashFiles('tree/{a,B}.txt') }}
+          dot-files ${{ hashFiles('tree/.*') }}
+          star-matches-dot-files ${{ hashFiles('tree/a/*') }}
+          directory ${{ hashFiles('other') }}
+          directory-with-slash ${{ hashFiles('other/') }}
+          leading-dot ${{ hashFiles('./tree/a.txt') }}
+          number ${{ hashFiles(10) }}
+          other-case ${{ hashFiles('TREE/A.TXT') }}
+          no-match ${{ hashFiles('nothing/**') }}
+          outside ${{ hashFiles('/etc/passwd') }}
+          spaces-around ${{ hashFiles('  tree/a.txt  ') }}
+          several-lines ${{ hashFiles(format('tree/B.txt{0}{0}# a comment{0}tree/a.txt', fromJson('"\n"'))) }}
+          linked-file ${{ hashFiles('links/file.txt') }}
+          linked-file-to-outside ${{ hashFiles('links/outside.txt') }}
+          linked-directory ${{ hashFiles('links/directory/**') }}
+          linked-directory-followed ${{ hashFiles('--follow-symbolic-links', 'links/directory/**') }}
+          everything-in-links ${{ hashFiles('links/**') }}
+          everything-in-links-followed ${{ hashFiles('--follow-symbolic-links', 'links/**') }}
+          only-the-option '${{ hashFiles('--follow-symbolic-links') }}'
+          EOF
+      - id: parent
+        name: Two dots
+        continue-on-error: true
+        run: echo "must not run ${{ hashFiles('../x') }}"
+      - id: inner-dots
+        name: Two dots inside
+        continue-on-error: true
+        run: echo "must not run ${{ hashFiles('tree/../tree/a.txt') }}"
+      - id: inner-dot
+        name: One dot inside
+        continue-on-error: true
+        run: echo "must not run ${{ hashFiles('tree/./a.txt') }}"
+      - id: option
+        name: An unknown option
+        continue-on-error: true
+        run: echo "must not run ${{ hashFiles('--other', 'tree/a.txt') }}"
+      - id: broken
+        name: A link to nothing
+        continue-on-error: true
+        run: echo "is this reached? '${{ hashFiles('broken/**') }}'"
+      - id: broken-followed
+        name: A link to nothing, with links followed
+        continue-on-error: true
+        run: echo "is this reached? '${{ hashFiles('--follow-symbolic-links', 'broken/**') }}'"
+      - id: condition
+        name: In a condition
+        if: hashFiles('tree/a.txt') != '' && hashFiles('nothing') == ''
+        run: echo "hashFiles in if"
+      - name: Results
+        run: |
+          cat <<'EOF'
+          parent ${{ steps.parent.outcome }}
+          inner-dots ${{ steps.inner-dots.outcome }}
+          inner-dot ${{ steps.inner-dot.outcome }}
+          option ${{ steps.option.outcome }}
+          broken ${{ steps.broken.outcome }}
+          broken-followed ${{ steps.broken-followed.outcome }}
+          EOF
