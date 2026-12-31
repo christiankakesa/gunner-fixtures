@@ -1,0 +1,11 @@
+name: matrix in the condition of a job
+on: push
+jobs:
+  build:
+    if: matrix.os == 'linux'
+    strategy:
+      matrix:
+        os: [linux, other]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "leg ${{ matrix.os }}"
