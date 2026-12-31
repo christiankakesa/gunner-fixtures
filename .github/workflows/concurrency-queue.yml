@@ -1,0 +1,39 @@
+name: One waits, the newer one replaces it
+on: push
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    concurrency: queue-${{ github.ref }}
+    steps:
+      - run: |
+          sleep 100
+          echo "first ends"
+  delay-second:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 5
+  second:
+    needs: delay-second
+    runs-on: ubuntu-latest
+    concurrency: queue-${{ github.ref }}
+    steps:
+      - run: echo "second must not run"
+  delay-third:
+    needs: delay-second
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 5
+  third:
+    needs: delay-third
+    runs-on: ubuntu-latest
+    concurrency:
+      group: queue-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - run: echo "third runs after first"
+  after:
+    needs: [first, second, third]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "first ${{ needs.first.result }}, second ${{ needs.second.result }}, third ${{ needs.third.result }}"
