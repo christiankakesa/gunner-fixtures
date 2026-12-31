@@ -1,0 +1,11 @@
+name: Ignored keys
+run-name: Run by ${{ github.actor }}
+on: push
+permissions:
+  contents: read
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: echo "the run goes on"
