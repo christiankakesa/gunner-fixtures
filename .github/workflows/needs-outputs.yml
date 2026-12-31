@@ -1,0 +1,57 @@
+name: Needs and outputs
+on: push
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    outputs:
+      number: ${{ steps.set.outputs.number }}
+      list: ${{ steps.set.outputs.list }}
+      empty: ${{ steps.set.outputs.nothing }}
+      made: ${{ format('{0}-{1}', steps.set.outputs.number, github.event_name) }}
+    steps:
+      - id: set
+        run: |
+          echo 'number=7' >> "$GITHUB_OUTPUT"
+          echo 'list=["a","b"]' >> "$GITHUB_OUTPUT"
+  second:
+    needs: first
+    runs-on: ubuntu-latest
+    outputs:
+      chained: ${{ needs.first.outputs.number }}0
+    steps:
+      - run: echo "number ${{ needs.first.outputs.number }}, second item ${{ fromJson(needs.first.outputs.list)[1] }}"
+  skipped:
+    if: false
+    runs-on: ubuntu-latest
+    outputs:
+      never: something
+    steps:
+      - run: echo "must not run"
+  legs:
+    strategy:
+      matrix:
+        leg: [one, two]
+    runs-on: ubuntu-latest
+    outputs:
+      one: ${{ steps.set.outputs.one }}
+      two: ${{ steps.set.outputs.two }}
+    steps:
+      - id: set
+        run: echo '${{ matrix.leg }}=from ${{ matrix.leg }}' >> "$GITHUB_OUTPUT"
+  collect:
+    needs: [second, skipped, legs]
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      NEEDS: ${{ toJson(needs) }}
+    steps:
+      - run: echo "$NEEDS"
+      - run: |
+          cat <<'EOF'
+          chained ${{ needs.second.outputs.chained }}
+          first is not a direct need: ${{ needs.first == null }}
+          its properties are null: ${{ needs.first.outputs.number == null }}
+          output of a skipped job is null: ${{ needs.skipped.outputs.never == null }}
+          one ${{ needs.legs.outputs.one }}, two ${{ needs.legs.outputs.two }}
+          results ${{ join(needs.*.result, ' ') }}
+          EOF
