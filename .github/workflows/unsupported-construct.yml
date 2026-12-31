@@ -1,0 +1,12 @@
+name: One unsupported construct stops the run
+on: push
+jobs:
+  fine:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "must not run in gunner"
+  not-fine:
+    runs-on: ubuntu-latest
+    if: false && vars.NOTHING
+    steps:
+      - run: echo "must not run"
