@@ -1,0 +1,22 @@
+name: A value registered with add-mask
+on: push
+jobs:
+  mask:
+    runs-on: ubuntu-latest
+    outputs:
+      masked: ${{ steps.set.outputs.masked }}
+      plain: ${{ steps.set.outputs.plain }}
+    steps:
+      - id: set
+        run: |
+          echo "before"
+          echo "::add-mask::not-a-real-secret"
+          echo "the value is not-a-real-secret"
+          echo 'masked=not-a-real-secret' >> "$GITHUB_OUTPUT"
+          echo 'plain=plain' >> "$GITHUB_OUTPUT"
+      - run: echo "again not-a-real-secret"
+  after:
+    needs: mask
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "masked '${{ needs.mask.outputs.masked }}', plain '${{ needs.mask.outputs.plain }}'"
