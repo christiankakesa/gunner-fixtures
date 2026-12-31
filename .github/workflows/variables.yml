@@ -1,0 +1,69 @@
+name: Variables of a run
+on: push
+jobs:
+  variables:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Values that are the same on every machine
+        run: |
+          echo "CI=$CI"
+          echo "GITHUB_ACTIONS=$GITHUB_ACTIONS"
+          echo "GITHUB_EVENT_NAME=$GITHUB_EVENT_NAME"
+          echo "GITHUB_JOB=$GITHUB_JOB"
+          echo "GITHUB_REF=$GITHUB_REF"
+          echo "GITHUB_REF_NAME=$GITHUB_REF_NAME"
+          echo "GITHUB_REF_TYPE=$GITHUB_REF_TYPE"
+          echo "GITHUB_REPOSITORY=$GITHUB_REPOSITORY"
+          echo "GITHUB_REPOSITORY_OWNER=$GITHUB_REPOSITORY_OWNER"
+          echo "GITHUB_RUN_ATTEMPT=$GITHUB_RUN_ATTEMPT"
+          echo "GITHUB_SHA=$GITHUB_SHA"
+          echo "GITHUB_WORKFLOW=$GITHUB_WORKFLOW"
+          echo "RUNNER_ARCH=$RUNNER_ARCH"
+          echo "RUNNER_OS=$RUNNER_OS"
+          echo "GITHUB_TOKEN=${GITHUB_TOKEN-not set}"
+          echo "RUNNER_DEBUG=${RUNNER_DEBUG-not set}"
+      - name: Values that differ, which only have to be there
+        run: |
+          for name in GITHUB_EVENT_PATH GITHUB_RUN_ID GITHUB_RUN_NUMBER GITHUB_WORKSPACE \
+            GITHUB_OUTPUT GITHUB_ENV GITHUB_PATH GITHUB_STATE GITHUB_STEP_SUMMARY \
+            RUNNER_ENVIRONMENT RUNNER_NAME RUNNER_TEMP RUNNER_TOOL_CACHE; do
+            if [ -n "${!name}" ]; then echo "$name is set"; else echo "$name is MISSING"; fi
+          done
+          case $GITHUB_RUN_ID in *[!0-9]*) echo "run ID is not a number" ;; *) echo "run ID is a number" ;; esac
+          case $GITHUB_RUN_NUMBER in *[!0-9]*) echo "run number is not a number" ;; *) echo "run number is a number" ;; esac
+      - name: The machine
+        run: |
+          if [ "$PWD" = "$GITHUB_WORKSPACE" ]; then echo "starts in the workspace"; fi
+          echo "files in the workspace: $(ls -A | wc -l)"
+          if [ -d "$RUNNER_TEMP" ]; then echo "RUNNER_TEMP is a directory"; fi
+          for file in "$GITHUB_OUTPUT" "$GITHUB_ENV" "$GITHUB_PATH" "$GITHUB_STATE" "$GITHUB_STEP_SUMMARY"; do
+            if [ -f "$file" ] && [ ! -s "$file" ]; then echo "empty file"; fi
+          done
+      - name: The github context
+        run: |
+          cat <<'EOF'
+          event_name ${{ github.event_name }}
+          ref ${{ github.ref }}
+          ref_name ${{ github.ref_name }}
+          repository ${{ github.repository }}
+          sha ${{ github.sha }}
+          workflow ${{ github.workflow }}
+          event.ref ${{ github.event.ref }}
+          event.after is the commit: ${{ github.event.after == github.sha }}
+          event.repository.name ${{ github.event.repository.name }}
+          event.repository.full_name ${{ github.event.repository.full_name }}
+          event.nothing.here is null: ${{ github.event.nothing.here == null }}
+          names ignore case: ${{ GitHub.Event_Name }}
+          index: ${{ github['ref'] }}
+          EOF
+      - name: The runner context
+        run: |
+          cat <<'EOF'
+          os ${{ runner.os }}
+          arch ${{ runner.arch }}
+          debug is null: ${{ runner.debug == null }}
+          name is a string: ${{ runner.name != '' }}
+          EOF
+          if [ "${{ runner.temp }}" = "$RUNNER_TEMP" ]; then echo "temp is RUNNER_TEMP"; fi
+          if [ "${{ runner.tool_cache }}" = "$RUNNER_TOOL_CACHE" ]; then echo "tool_cache is RUNNER_TOOL_CACHE"; fi
+          if [ "${{ runner.environment }}" = "$RUNNER_ENVIRONMENT" ]; then echo "environment is RUNNER_ENVIRONMENT"; fi
