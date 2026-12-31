@@ -1,0 +1,88 @@
+name: Conditions
+on: push
+env:
+  WORKFLOW: 'on'
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.set.outputs.go }}
+    steps:
+      - id: set
+        run: echo 'go=yes' >> "$GITHUB_OUTPUT"
+  bare:
+    needs: first
+    if: needs.first.outputs.go == 'YES' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "a bare expression over needs and github"
+  wrapped:
+    needs: first
+    if: ${{ needs.first.outputs.go == 'no' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "must not run"
+  literal-false:
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "must not run"
+  string-false:
+    if: "'false'"
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "the text 'false' is true"
+  zero:
+    if: 0
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "must not run"
+  empty:
+    if: ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "an empty condition is success()"
+  text-around:
+    if: ${{ github.event_name }} == 'nothing'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "text around the expression is always true"
+  steps:
+    needs: first
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        kind: [red, blue]
+    env:
+      JOB: job
+    steps:
+      - if: matrix.kind == 'red'
+        run: echo "matrix"
+      - if: env.WORKFLOW == 'on' && env.JOB == 'job'
+        run: echo "env of the workflow and the job"
+      - if: env.OWN == 'own'
+        env:
+          OWN: own
+        run: echo "the env of the step itself"
+      - if: runner.os == 'Linux' && runner.arch != ''
+        run: echo "runner"
+      - if: needs.first.result == 'success' && needs.first.outputs.go == 'yes'
+        run: echo "needs"
+      - id: out
+        run: echo 'colour=${{ matrix.kind }}' >> "$GITHUB_OUTPUT"
+      - if: steps.out.outputs.colour == 'blue'
+        run: echo "steps"
+      - if: contains(fromJson('["red","green"]'), matrix.kind)
+        run: echo "contains over a list"
+      - if: ${{ false }}
+        run: echo "must not run"
+      - if: ${{ matrix.kind == 'nothing' }} && true
+        run: echo "text around the expression is always true"
+      - if: |
+          matrix.kind == 'red' ||
+          matrix.kind == 'green'
+        run: echo "several lines"
+      - if: "! startsWith(matrix.kind, 'r')"
+        run: echo "not red"
+      - if: contains('always()', 'x') || true
+        run: echo "a name in a string is not a call"
