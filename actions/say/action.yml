@@ -1,0 +1,14 @@
+name: Say
+description: Prints a text from a container
+inputs:
+  text:
+    description: The text
+    required: true
+outputs:
+  said:
+    description: The text again
+runs:
+  using: docker
+  image: Dockerfile
+  args:
+    - ${{ inputs.text }}
