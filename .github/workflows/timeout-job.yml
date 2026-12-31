@@ -1,0 +1,48 @@
+name: The time limit of a job
+on: push
+jobs:
+  slow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    outputs:
+      early: ${{ steps.early.outputs.value }}
+    steps:
+      - id: early
+        run: echo 'value=set before the limit' >> "$GITHUB_OUTPUT"
+      - id: wait
+        run: |
+          echo "waiting"
+          sleep 170
+          echo "must not be reached"
+      - run: echo "must not run"
+      - if: failure()
+        run: echo "failure() is true after the limit"
+      - if: cancelled()
+        run: echo "cancelled() is true after the limit, wait is ${{ steps.wait.outcome }}"
+      - if: always()
+        run: echo "always() is true after the limit"
+  none:
+    needs: slow
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "none runs"
+  on-failure:
+    needs: slow
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "on-failure runs"
+  on-cancelled:
+    needs: slow
+    if: cancelled()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "on-cancelled runs"
+  always:
+    needs: slow
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "slow is ${{ needs.slow.result }}"
+          echo "early is '${{ needs.slow.outputs.early }}'"
