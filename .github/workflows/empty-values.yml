@@ -1,0 +1,15 @@
+name: Values that are empty in M1
+on: push
+jobs:
+  empty:
+    runs-on: ubuntu-latest
+    env:
+      PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
+      TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          echo "password '$PASSWORD', token '$TOKEN'"
+          echo "chosen by an expression '${{ secrets[format('DATABASE_{0}', 'PASSWORD')] }}'"
+          echo "again '${{ secrets.database_password }}'"
+      - if: env.PASSWORD == ''
+        run: echo "an empty secret is an empty text"
