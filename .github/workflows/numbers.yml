@@ -1,0 +1,19 @@
+# Row 2: forms of number literals.
+name: Number literals
+on: push
+jobs:
+  numbers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: r02a
+        run: echo "r02a ${{ toJson(0o17) }}"
+      - name: r02b
+        run: echo "r02b ${{ toJson(+1) }}"
+      - name: r02c
+        run: echo "r02c ${{ toJson(.5) }}"
+      - name: r02d
+        run: echo "r02d ${{ toJson(1E+3) }}"
+      - name: r02e
+        run: echo "r02e ${{ toJson(1e3) }}"
+      - name: r02f
+        run: echo "r02f ${{ toJson(0x1F) }}"
