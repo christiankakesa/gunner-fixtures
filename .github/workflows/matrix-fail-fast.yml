@@ -1,0 +1,46 @@
+name: fail-fast
+on: push
+jobs:
+  fast:
+    strategy:
+      matrix:
+        leg: [breaks, waits]
+    runs-on: ubuntu-latest
+    steps:
+      - if: matrix.leg == 'breaks'
+        run: |
+          sleep 25
+          exit 1
+      - id: wait
+        run: |
+          echo "waiting"
+          sleep 100
+          echo "must not be reached"
+      - if: cancelled()
+        run: echo "${{ matrix.leg }} was cancelled, wait is ${{ steps.wait.outcome }}"
+      - if: failure()
+        run: echo "${{ matrix.leg }} failed"
+  after-fast:
+    needs: fast
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "fast is ${{ needs.fast.result }}"
+  slow:
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: [breaks, goes-on]
+    runs-on: ubuntu-latest
+    steps:
+      - if: matrix.leg == 'breaks'
+        run: exit 1
+      - run: |
+          sleep 25
+          echo "reached"
+  after-slow:
+    needs: slow
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "slow is ${{ needs.slow.result }}"
