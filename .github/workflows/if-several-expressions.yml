@@ -1,0 +1,14 @@
+name: An if with several expressions, and other white space
+on: push
+jobs:
+  steps:
+    runs-on: ubuntu-latest
+    steps:
+      - if: "${{ env.A }}${{ env.B }}"
+        run: echo "step, two empty expressions"
+      - if: "${{ env.A }} ${{ env.B }}"
+        run: echo "step, a space between two empty expressions"
+      - if: " ${{ env.A }}${{ env.B }} "
+        run: echo "step, spaces around two empty expressions"
+      - if: "\u00a0${{ false }}\u00a0"
+        run: echo "step, non-breaking spaces around the braces"
