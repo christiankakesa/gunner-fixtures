@@ -1,0 +1,23 @@
+name: The conditions of an action
+on: push
+jobs:
+  bare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: christiankakesa/gunner-fixtures/actions/bare@action-conditions
+  braces-pre:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: christiankakesa/gunner-fixtures/actions/braces-pre@action-conditions
+  braces-post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: christiankakesa/gunner-fixtures/actions/braces-post@action-conditions
+  spaces-pre:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: christiankakesa/gunner-fixtures/actions/spaces-pre@action-conditions
+  spaces-post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: christiankakesa/gunner-fixtures/actions/spaces-post@action-conditions
