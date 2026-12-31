@@ -1,0 +1,13 @@
+name: The event of a tag
+on: push
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          cat <<'EOF'
+          ref ${{ github.ref }}
+          ref_name ${{ github.ref_name }}
+          event.ref ${{ github.event.ref }}
+          EOF
+          echo "GITHUB_REF=$GITHUB_REF GITHUB_REF_NAME=$GITHUB_REF_NAME GITHUB_REF_TYPE=$GITHUB_REF_TYPE"
