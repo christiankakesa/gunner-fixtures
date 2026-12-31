@@ -1,0 +1,192 @@
+# Probes for the rows of spec 16.2, run by act and by GitHub. The step r01a is for row 1.
+name: Probes for act
+on: push
+env:
+  LEVEL: upper
+jobs:
+  probes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: r01a
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r01a ${{ toJson(3 < 2 < 1) }}
+          EOF
+      - name: r01b
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r01b ${{ toJson(1 < 2 == true) }}
+          EOF
+      - name: r04a
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r04a ${{ toJson('(1)' == 1) }}
+          EOF
+      - name: r04b
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r04b ${{ toJson('null' == 0) }}
+          EOF
+      - name: r04c
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r04c ${{ toJson('true' == 1) }}
+          EOF
+      - name: r04d
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r04d ${{ toJson('0x10' == 16) }}
+          EOF
+      - name: r04e
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r04e ${{ toJson('1 < 2' == 1) }}
+          EOF
+      - name: r05a
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r05a ${{ toJson(null != null) }}
+          EOF
+      - name: r05b
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r05b ${{ toJson(null < null) }}
+          EOF
+      - name: r06a
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r06a ${{ toJson(fromJson('[1]') == fromJson('[1]')) }}
+          EOF
+      - name: r06b
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r06b ${{ toJson(github.event == github.event) }}
+          EOF
+      - name: r07
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r07 ${{ toJson('_' < 'a') }}
+          EOF
+      - name: r09a
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r09a ${{ toJson(env.LEVEL) }}
+          EOF
+      - name: r09b
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r09b ${{ toJson(env.level) }}
+          EOF
+      - name: r10a
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r10a ${{ toJson(github.no_such_property) }}
+          EOF
+      - name: r10b
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r10b ${{ toJson(runner.no_such_property) }}
+          EOF
+      - name: r10c
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r10c ${{ toJson(job.no_such_property) }}
+          EOF
+      - name: r11
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r11 ${{ toJson(fromJson('[{"a":1},{"b":2}]').*.a) }}
+          EOF
+      - name: r12a
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r12a ${{ toJson(fromJson(true)) }}
+          EOF
+      - name: r12b
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r12b ${{ toJson(fromJson(12)) }}
+          EOF
+      - name: r13a
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r13a ${{ toJson(format('{0')) }}
+          EOF
+      - name: r13b
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r13b ${{ toJson(format('a}')) }}
+          EOF
+      - name: r13c
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r13c ${{ toJson(format('{0:N2}', 1)) }}
+          EOF
+      - name: r13d
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r13d ${{ toJson(format('{0} {1}', 'a')) }}
+          EOF
+      - name: r14
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r14 ${{ toJson(join(fromJson('{"a":1}'), ',')) }}
+          EOF
+      - name: r16a
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r16a ${{ toJson(fromJson('{')) }}
+          EOF
+      - name: r18-write
+        run: printf 'WITH_CR=value\r\n' >> "$GITHUB_ENV"
+      - name: r18
+        run: echo "r18 $(printf %s "$WITH_CR" | od -An -c | tr -s ' ')"
+      - name: r19a
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r19a ${{ toJson(job.status) }}
+          EOF
+      - name: r19b
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r19b ${{ toJson(strategy.fail-fast) }}
+          EOF
+      - name: r19c
+        continue-on-error: true
+        run: |
+          cat <<'EOF'
+          r19c ${{ toJson(vars.NOT_SET) }}
+          EOF
+      - name: r16b
+        continue-on-error: true
+        env:
+          BROKEN: ${{ fromJson('{') }}
+        run: echo "r16b the step runs with BROKEN='$BROKEN'"
