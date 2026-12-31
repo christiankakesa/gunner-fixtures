@@ -27,7 +27,6 @@ jobs:
             off: off
             y: y
             true: true
-            True: x
             capital: True
             upper: FALSE
             mixed: tRUE
