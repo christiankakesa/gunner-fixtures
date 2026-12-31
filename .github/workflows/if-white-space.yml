@@ -1,0 +1,11 @@
+name: White space around an expression in an if
+on: push
+jobs:
+  steps:
+    runs-on: ubuntu-latest
+    steps:
+      - if: " ${{ false }} "
+        run: echo "step, spaces around the braces"
+      - if: |
+          ${{ false }}
+        run: echo "step, a line end after the braces"
