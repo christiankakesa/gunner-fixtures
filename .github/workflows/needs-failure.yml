@@ -1,0 +1,50 @@
+name: Needs and failures
+on: push
+jobs:
+  good:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "good"
+  bad:
+    runs-on: ubuntu-latest
+    outputs:
+      partial: ${{ steps.set.outputs.partial }}
+    steps:
+      - id: set
+        run: echo 'partial=still there' >> "$GITHUB_OUTPUT"
+      - run: exit 1
+  after-good:
+    needs: good
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "the failure of another branch does not matter"
+  blocked:
+    needs: [good, bad]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "must not run"
+  on-failure:
+    needs: [good, bad]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "good ${{ needs.good.result }}, bad ${{ needs.bad.result }}, output ${{ needs.bad.outputs.partial }}"
+  far-failure:
+    needs: blocked
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "the failed ancestor counts, blocked is ${{ needs.blocked.result }}"
+  far-success:
+    needs: blocked
+    if: success()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "must not run"
+  not-cancelled:
+    needs: bad
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "the run was not cancelled"
