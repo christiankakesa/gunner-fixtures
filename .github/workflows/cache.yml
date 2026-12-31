@@ -1,0 +1,41 @@
+name: A cache between jobs
+on: push
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "UNIQUE=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+      - id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: store
+          key: gunner-${{ env.UNIQUE }}-a
+      - run: |
+          echo "hit '${{ steps.cache.outputs.cache-hit }}'"
+          mkdir -p store/deep
+          echo "from the first job" > store/deep/file
+  restore:
+    needs: save
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "UNIQUE=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+      - id: exact
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: store
+          key: gunner-${{ env.UNIQUE }}-a
+      - run: |
+          echo "exact '${{ steps.exact.outputs.cache-hit }}'"
+          cat store/deep/file
+          rm -r store
+      - id: prefix
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: store
+          key: gunner-${{ env.UNIQUE }}-b
+          restore-keys: |
+            nothing-
+            gunner-${{ env.UNIQUE }}-
+      - run: |
+          echo "prefix '${{ steps.prefix.outputs.cache-hit }}'"
+          cat store/deep/file
