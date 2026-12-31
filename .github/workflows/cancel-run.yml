@@ -1,0 +1,47 @@
+name: A run that is cancelled
+on: push
+jobs:
+  running:
+    runs-on: ubuntu-latest
+    steps:
+      - id: wait
+        run: |
+          trap 'echo "got SIGINT"' INT
+          trap 'echo "got SIGTERM"' TERM
+          echo "ready to be cancelled"
+          for i in $(seq 1 100); do (trap '' INT TERM; exec sleep 1); done
+          echo "must not be reached"
+      - run: echo "must not run"
+      - if: failure()
+        run: echo "must not run"
+      - if: ${{ !cancelled() }}
+        run: echo "must not run"
+      - if: cancelled()
+        run: echo "cancelled() runs, wait is ${{ steps.wait.outcome }}"
+      - if: always()
+        run: exit 1
+      - if: cancelled()
+        run: echo "still cancelled after a clean-up step failed"
+  waiting:
+    needs: running
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "must not run"
+  not-cancelled:
+    needs: running
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "must not run"
+  always:
+    needs: running
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "running is ${{ needs.running.result }}"
+  on-cancelled:
+    needs: running
+    if: cancelled()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "the run was cancelled"
