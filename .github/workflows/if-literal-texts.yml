@@ -1,0 +1,28 @@
+name: Conditions that are one literal text
+on: push
+jobs:
+  empty:
+    if: ${{ '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "job, empty text"
+  the-text-false:
+    if: ${{ 'false' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "job, the text false"
+  steps:
+    runs-on: ubuntu-latest
+    steps:
+      - if: ${{ '' }}
+        run: echo "step, empty text"
+      - if: ${{ 'false' }}
+        run: echo "step, the text false"
+      - if: ${{ 'github.ref == null' }}
+        run: echo "step, a text that reads like a false expression"
+      - if: ${{ ('') }}
+        run: echo "step, empty text in parentheses"
+      - if: "''"
+        run: echo "step, bare empty text"
+      - if: "'false'"
+        run: echo "step, bare text false"
