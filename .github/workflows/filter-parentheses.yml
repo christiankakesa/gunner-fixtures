@@ -1,0 +1,26 @@
+name: A filter in parentheses
+on: push
+jobs:
+  values:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          cat <<'EOF'
+          01 ${{ toJson((fromJson('[{"n":1},{"m":2},{"n":3}]').*).n) }}
+          02 ${{ toJson(((fromJson('[{"n":1},{"m":2},{"n":3}]').*)).n) }}
+          03 ${{ toJson((fromJson('[{"n":1},{"m":2},{"n":3}]')[*]).n) }}
+          04 ${{ toJson((fromJson('[{"n":1},{"m":2},{"n":3}]').* || null).n) }}
+          05 ${{ toJson((null || fromJson('[{"n":1},{"m":2},{"n":3}]').*).n) }}
+          06 ${{ toJson((true && fromJson('[{"n":1},{"m":2},{"n":3}]').*).n) }}
+          07 ${{ toJson((fromJson('[{"n":1},{"m":2},{"n":3}]').* && fromJson('[{"n":1},{"m":2},{"n":3}]')).n) }}
+          08 ${{ toJson(fromJson(toJson(fromJson('[{"n":1},{"m":2},{"n":3}]').*)).n) }}
+          09 ${{ toJson((fromJson('[{"n":1},{"m":2},{"n":3}]')).*.n) }}
+          10 ${{ toJson((fromJson('[["a","b"],["c"]]').*)[0]) }}
+          11 ${{ toJson((fromJson('[["a","b"],["c"]]').* || null)[1]) }}
+          12 ${{ toJson(fromJson(toJson(fromJson('[["a","b"],["c"]]').*))[0]) }}
+          13 ${{ toJson((fromJson('[["a","b"],["c"]]').*).*) }}
+          14 ${{ toJson(fromJson(toJson(fromJson('[["a","b"],["c"]]').*)).*) }}
+          15 ${{ toJson((fromJson('"text"').*).n) }}
+          16 ${{ toJson((fromJson('[{"a":{"n":1}},{"a":{"n":2}}]').*.a).n) }}
+          17 ${{ toJson((fromJson('{"a":{"n":1},"b":{"n":2}}').*).n) }}
+          EOF
