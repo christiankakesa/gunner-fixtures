@@ -1,0 +1,15 @@
+name: Step summaries
+on: push
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo '### A small summary' >> "$GITHUB_STEP_SUMMARY"
+      - id: exact
+        name: Exactly 1 MiB
+        run: yes "$(printf '%063d' 0)" 2> /dev/null | head -c 1048576 >> "$GITHUB_STEP_SUMMARY"
+      - id: over
+        name: One byte more
+        run: yes "$(printf '%063d' 0)" 2> /dev/null | head -c 1048577 >> "$GITHUB_STEP_SUMMARY"
+      - run: |
+          echo "exact ${{ steps.exact.outcome }}, over ${{ steps.over.outcome }}"
