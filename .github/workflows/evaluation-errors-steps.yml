@@ -1,0 +1,79 @@
+name: Expressions of a step that have no result
+on: workflow_dispatch
+jobs:
+  steps:
+    runs-on: ubuntu-latest
+    steps:
+      - id: env
+        continue-on-error: true
+        env:
+          BAD: ${{ fromJson('{') }}
+        run: echo "must not run"
+      - id: env-before-if
+        continue-on-error: true
+        if: false
+        env:
+          BAD: ${{ fromJson('{') }}
+        run: echo "must not run"
+      - id: if
+        continue-on-error: true
+        if: fromJson('{')
+        run: echo "must not run"
+      - id: name
+        name: Name ${{ fromJson('{') }}
+        run: echo "a bad name does not stop the step"
+      - id: run
+        continue-on-error: true
+        run: echo "must not run ${{ fromJson('{') }}"
+      - id: directory
+        continue-on-error: true
+        working-directory: ${{ fromJson('{') }}
+        run: echo "must not run"
+      - id: timeout
+        continue-on-error: true
+        timeout-minutes: ${{ fromJson('{') }}
+        run: echo "runs without its own limit"
+      - id: timeout-text
+        continue-on-error: true
+        timeout-minutes: ${{ '1' }}
+        run: echo "a text is not a number, the step runs"
+      - id: format
+        continue-on-error: true
+        run: echo "must not run ${{ format('{0} {1}', 'a') }}"
+      - id: empty
+        continue-on-error: true
+        run: echo "must not run ${{ fromJson('') }}"
+      - id: object
+        run: echo "an object in text is ${{ fromJson('{}') }}"
+      - name: Results
+        run: |
+          cat <<'EOF'
+          env ${{ steps.env.outcome }} ${{ steps.env.conclusion }}
+          env-before-if ${{ steps.env-before-if.outcome }}
+          if ${{ steps.if.outcome }}
+          name ${{ steps.name.outcome }}
+          run ${{ steps.run.outcome }}
+          directory ${{ steps.directory.outcome }}
+          timeout ${{ steps.timeout.outcome }}
+          timeout-text ${{ steps.timeout-text.outcome }}
+          format ${{ steps.format.outcome }}
+          empty ${{ steps.empty.outcome }}
+          EOF
+  continue-on-error-used:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "not evaluated when the step succeeds"
+        continue-on-error: ${{ fromJson('{') }}
+      - id: fails
+        continue-on-error: ${{ fromJson('{') }}
+        run: exit 1
+      - if: always()
+        run: echo "outcome ${{ steps.fails.outcome }}, conclusion ${{ steps.fails.conclusion }}"
+  continue-on-error-text:
+    runs-on: ubuntu-latest
+    steps:
+      - id: fails
+        continue-on-error: ${{ 'true' }}
+        run: exit 1
+      - if: always()
+        run: echo "outcome ${{ steps.fails.outcome }}, conclusion ${{ steps.fails.conclusion }}"

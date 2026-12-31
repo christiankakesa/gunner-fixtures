@@ -1,0 +1,88 @@
+name: Expressions of a job that have no result
+on: workflow_dispatch
+jobs:
+  condition:
+    if: fromJson('{')
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "must not run"
+  after-condition:
+    needs: condition
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "condition is ${{ needs.condition.result }}"
+  job-name:
+    name: ${{ fromJson('{') }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "must not run"
+  after-job-name:
+    needs: job-name
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "job-name is ${{ needs.job-name.result }}"
+  label:
+    runs-on: ${{ fromJson('{') }}
+    steps:
+      - run: echo "must not run"
+  after-label:
+    needs: label
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "label is ${{ needs.label.result }}"
+  job-env:
+    runs-on: ubuntu-latest
+    env:
+      BAD: ${{ fromJson('{') }}
+    steps:
+      - run: echo "must not run"
+      - if: always()
+        run: echo "is a clean-up step reached?"
+  after-job-env:
+    needs: job-env
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "job-env is ${{ needs.job-env.result }}"
+  outputs:
+    runs-on: ubuntu-latest
+    outputs:
+      good: fine
+      bad: ${{ fromJson('{') }}
+    steps:
+      - run: echo "the steps of outputs run"
+  after-outputs:
+    needs: outputs
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "outputs is ${{ needs.outputs.result }}, good is '${{ needs.outputs.outputs.good }}'"
+  limit:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJson('{') }}
+    steps:
+      - run: echo "must not run"
+  after-limit:
+    needs: limit
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "limit is ${{ needs.limit.result }}"
+  one-leg:
+    strategy:
+      fail-fast: false
+      matrix:
+        text: ['{}', '{']
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ fromJson(matrix.text) == 1 }}
+    steps:
+      - run: echo "leg runs"
+  after-one-leg:
+    needs: one-leg
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "one-leg is ${{ needs.one-leg.result }}"

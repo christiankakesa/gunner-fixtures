@@ -1,7 +1,0 @@
-name: inv-context
-on: push
-jobs:
-  a:
-    runs-on: ${{ env.X }}
-    steps:
-      - run: echo ${{ vars.X + 1 }}

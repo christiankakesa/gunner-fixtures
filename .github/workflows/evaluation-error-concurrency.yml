@@ -1,0 +1,8 @@
+name: The concurrency group is empty
+on: workflow_dispatch
+concurrency: ${{ github.event.nothing }}
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "is this reached?"

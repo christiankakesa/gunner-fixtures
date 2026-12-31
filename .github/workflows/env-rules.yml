@@ -1,0 +1,64 @@
+name: Rules for variables
+on: workflow_dispatch
+env:
+  LEVEL: workflow
+  ONLY_WORKFLOW: 'yes'
+  NUMBER: 1.20
+  YES: yes
+jobs:
+  env:
+    runs-on: ubuntu-latest
+    env:
+      LEVEL: job
+      FROM_WORKFLOW: ${{ env.LEVEL }}
+    steps:
+      - name: The closest one wins
+        env:
+          LEVEL: step
+          SEES: ${{ env.LEVEL }}
+        run: |
+          echo "LEVEL=$LEVEL SEES=$SEES ONLY_WORKFLOW=$ONLY_WORKFLOW"
+          echo "NUMBER=$NUMBER YES=$YES"
+      - name: Write variables
+        run: |
+          echo 'LEVEL=file' >> "$GITHUB_ENV"
+          echo 'text<<EOF' >> "$GITHUB_ENV"
+          echo 'one' >> "$GITHUB_ENV"
+          echo 'two' >> "$GITHUB_ENV"
+          echo 'EOF' >> "$GITHUB_ENV"
+          echo "LEVEL=$LEVEL in the step that writes"
+      - name: GITHUB_ENV wins over the job
+        run: |
+          echo "LEVEL=$LEVEL context=${{ env.LEVEL }}"
+          echo "$text"
+      - name: The env of the step wins over GITHUB_ENV
+        env:
+          LEVEL: step
+        run: echo "LEVEL=$LEVEL context=${{ env.LEVEL }}"
+      - name: Names are case-sensitive
+        env:
+          lower: small
+          LOWER: large
+        run: |
+          echo "${{ env.lower }} ${{ env.LOWER }} ${{ env.Lower == null }}"
+      - name: The context has only what the workflow sets
+        run: |
+          echo "PATH ${{ env.PATH == null }} GITHUB_SHA ${{ env.GITHUB_SHA == null }} HOME ${{ env.HOME == null }}"
+      - name: Names that cannot be set
+        id: refused
+        run: |
+          echo 'NODE_OPTIONS=--no-warnings' >> "$GITHUB_ENV"
+          echo 'GITHUB_JOB=other' >> "$GITHUB_ENV"
+          echo 'GITHUB_MINE=mine' >> "$GITHUB_ENV"
+          echo 'RUNNER_OS=other' >> "$GITHUB_ENV"
+          echo 'KEPT=yes' >> "$GITHUB_ENV"
+      - run: |
+          echo "outcome ${{ steps.refused.outcome }}"
+          echo "NODE_OPTIONS=${NODE_OPTIONS-not set} GITHUB_JOB=$GITHUB_JOB RUNNER_OS=$RUNNER_OS KEPT=$KEPT"
+          echo "GITHUB_MINE=${GITHUB_MINE-not set}"
+      - name: The same names in the env of a step
+        env:
+          GITHUB_JOB: other
+          RUNNER_OS: other
+          CI: other
+        run: echo "GITHUB_JOB=$GITHUB_JOB RUNNER_OS=$RUNNER_OS CI=$CI"
