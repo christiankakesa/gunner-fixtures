@@ -1,0 +1,42 @@
+name: Defaults for run steps
+on: push
+defaults:
+  run:
+    shell: sh
+    working-directory: from-workflow
+jobs:
+  workflow-level:
+    runs-on: ubuntu-latest
+    steps:
+      - working-directory: .
+        run: mkdir from-workflow from-job from-step
+      - run: |
+          basename "$PWD"
+          echo "bash: ${BASH_VERSION:+yes}"
+      - shell: bash
+        run: |
+          basename "$PWD"
+          echo "bash: ${BASH_VERSION:+yes}"
+  job-level:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: ${{ format('from-{0}', 'job') }}
+    steps:
+      - working-directory: .
+        run: mkdir from-workflow from-job from-step
+      - run: |
+          basename "$PWD"
+          echo "bash: ${BASH_VERSION:+yes}"
+      - working-directory: from-step
+        shell: sh
+        run: |
+          basename "$PWD"
+          echo "bash: ${BASH_VERSION:+yes}"
+      - name: A directory that does not exist
+        id: missing
+        continue-on-error: true
+        working-directory: not-there
+        run: echo "must not run"
+      - run: echo "missing directory ${{ steps.missing.outcome }}"
