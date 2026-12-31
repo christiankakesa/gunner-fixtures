@@ -1,0 +1,66 @@
+name: How YAML values are read
+on: workflow_dispatch
+env:
+  FLOAT: 3.10
+  TEXT: '3.10'
+  TRAILING: 1.20
+  EMPTY:
+  TILDE: ~
+  DATE: 2026-01-02
+  EXPONENT: 1e3
+  FOLDED: >-
+    one
+    two
+
+    three
+jobs:
+  values:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - float: 3.10
+            text: '3.10'
+            yes: yes
+            no: no
+            on: on
+            off: off
+            y: y
+            true: true
+            True: x
+            capital: True
+            upper: FALSE
+            mixed: tRUE
+            null-word: null
+            null-capital: Null
+            tilde: ~
+            empty:
+            date: 2026-01-02
+            time: 12:30:45
+            hex: 0xff
+            octal: 0o17
+            old-octal: 017
+            exponent: 1e3
+            point: .5
+            plus: +12
+            underscore: 1_000
+            negative-zero: -0
+            escaped: "a\tb\u00e9"
+            folded: >-
+              one
+              two
+            literal: |
+              one
+                two
+            plain: one
+              two
+    env:
+      MATRIX: ${{ toJson(matrix) }}
+    steps:
+      - run: echo "$MATRIX"
+      - run: |
+          echo "FLOAT=$FLOAT TEXT=$TEXT TRAILING=$TRAILING EMPTY='$EMPTY' TILDE='$TILDE' DATE=$DATE EXPONENT=$EXPONENT"
+          echo "FOLDED=$FOLDED"
+      - run: >
+          echo "a folded
+          script"
