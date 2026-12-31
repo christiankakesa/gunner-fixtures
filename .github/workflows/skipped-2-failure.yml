@@ -1,0 +1,14 @@
+name: After a skipped job, row 2
+on: push
+jobs:
+  a:
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "a must not run"
+  b:
+    needs: a
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "b runs after ${{ needs.a.result }}"
