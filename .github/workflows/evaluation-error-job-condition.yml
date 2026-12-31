@@ -1,0 +1,20 @@
+name: The condition of a job has no result
+on: push
+jobs:
+  condition:
+    if: fromJson('{')
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "must not run"
+  on-failure:
+    needs: condition
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "condition is ${{ needs.condition.result }}, and that is a failure"
+  after:
+    needs: condition
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "condition is ${{ needs.condition.result }}"
